@@ -1,0 +1,286 @@
+import React from "react";
+import {
+  AlertTriangle,
+  BarChart2,
+  Image as ImageIcon,
+  Info,
+  Loader2,
+  Maximize2,
+  Zap,
+} from "lucide-react";
+import type { ModelSummary, PredictResponse, SelectedImageAsset } from "@/types/api";
+import { formatMs, formatPercent } from "@/utils/format";
+
+export type InferencePhase =
+  | "idle"
+  | "preparing"
+  | "running"
+  | "error";
+
+interface AnalysisResultCardProps {
+  selectedImage: SelectedImageAsset | null;
+  selectedModel: ModelSummary | undefined;
+  demoMode: boolean;
+  threshold: number;
+  phase: InferencePhase;
+  errorMessage: string | null;
+  result: PredictResponse | null;
+  isStaleConfig: boolean;
+}
+
+export const AnalysisResultCard: React.FC<AnalysisResultCardProps> = ({
+  selectedImage,
+  selectedModel,
+  demoMode,
+  threshold,
+  phase,
+  errorMessage,
+  result,
+  isStaleConfig,
+}) => {
+  const isRunnable = Boolean(
+    selectedModel &&
+      (selectedModel.availability === "available" || (demoMode && selectedModel.demo_runnable)),
+  );
+
+  const badgeText = result
+    ? `${result.model.architecture} · ${result.model.experiment_id}`
+    : selectedModel
+      ? `${selectedModel.display_name} · ${selectedModel.experiment_id}`
+      : "—";
+
+  const activeThreshold = result ? result.prediction.threshold : threshold;
+  const aiPercent = result ? Math.min(100, Math.max(0, result.prediction.ai_score * 100)) : 0;
+
+  return (
+    <section
+      aria-label="Analysis result"
+      aria-live="polite"
+      className="surface-panel p-5 sm:p-6"
+      data-testid="analysis-result-card"
+    >
+      {/* Card Header */}
+      <div className="mb-5 flex items-start justify-between gap-3">
+        <div className="flex items-start gap-2.5">
+          <BarChart2 className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[var(--text-secondary)]" />
+          <div>
+            <h2 className="font-sans text-[17px] font-medium leading-snug tracking-[-0.01em] text-[var(--text-primary)]">
+              Analysis result
+            </h2>
+            <p className="mt-0.5 text-[13px] text-[var(--text-muted)]">
+              Detection outcome and key metrics for the input image.
+            </p>
+          </div>
+        </div>
+
+        <span className="surface-chip shrink-0 px-2.5 py-1 font-mono-tech text-[12px] text-[var(--text-body)]">
+          {badgeText}
+        </span>
+      </div>
+
+      {/* Explicit Stale-Result Notice (config/threshold changed after previous run on same image) */}
+      {result && isStaleConfig ? (
+        <div
+          role="status"
+          data-testid="stale-result-banner"
+          className="mb-4 flex items-center gap-2 rounded-[10px] border border-[var(--border-highlight)] bg-[var(--surface-inset)] px-3.5 py-2 text-[12.5px] text-[var(--text-body)]"
+        >
+          <AlertTriangle className="h-4 w-4 shrink-0 text-[var(--text-secondary)]" />
+          <span>
+            Model or threshold settings changed since this prediction. Click{" "}
+            <strong className="font-medium text-[var(--text-primary)]">Analyze image</strong> to
+            refresh.
+          </span>
+        </div>
+      ) : null}
+
+      {/* Demo fixture provenance tag when opt-in demo mode generated the output */}
+      {result?.is_demo ? (
+        <div
+          role="status"
+          data-testid="demo-result-badge"
+          className="mb-4 rounded-[10px] border border-[var(--border-highlight)] bg-[var(--surface-inset)] px-3.5 py-2 text-[12px] text-[var(--text-secondary)]"
+        >
+          <strong className="font-medium text-[var(--text-primary)]">Demo fixture output:</strong>{" "}
+          Generated in opt-in demo mode (not real trained-checkpoint inference; not persisted).
+        </div>
+      ) : null}
+
+      {/* State Machine Body */}
+      {phase === "preparing" || phase === "running" ? (
+        <div className="flex min-h-[210px] flex-col items-center justify-center gap-3 text-center">
+          <Loader2 className="h-7 w-7 animate-spin text-[var(--text-primary)]" />
+          <div>
+            <p className="text-[15px] font-medium text-[var(--text-primary)]">
+              {phase === "preparing" ? "Preparing original image…" : "Running model inference…"}
+            </p>
+            <p className="mt-1 text-[13px] text-[var(--text-muted)]">
+              Validating file bytes, applying {selectedModel?.input_size[0] ?? 224}×
+              {selectedModel?.input_size[1] ?? 224} preprocessing, and computing binary logit.
+            </p>
+          </div>
+        </div>
+      ) : phase === "error" && errorMessage ? (
+        <div
+          role="alert"
+          data-testid="inference-error-state"
+          className="flex min-h-[200px] flex-col items-center justify-center rounded-[12px] border border-[var(--border)] bg-[var(--surface-inset)] p-6 text-center"
+        >
+          <AlertTriangle className="mb-3 h-6 w-6 text-[var(--text-secondary)]" />
+          <p className="text-[15px] font-medium text-[var(--text-primary)]">Analysis failed</p>
+          <p className="mt-1.5 max-w-[440px] text-[13px] leading-relaxed text-[var(--text-secondary)]">
+            {errorMessage}
+          </p>
+        </div>
+      ) : result ? (
+        <div className="animate-fade-in" data-testid="prediction-outcome">
+          {/* Primary Score & Classification Row */}
+          <div className="grid grid-cols-1 items-center gap-4 pb-5 sm:grid-cols-[auto_1fr] sm:gap-7">
+            <div className="sm:border-r sm:border-[var(--border-subtle)] sm:pr-7">
+              <div
+                className="font-sans text-[50px] leading-none font-normal tracking-[-0.03em] text-[var(--text-primary)] tabular-nums sm:text-[56px]"
+                data-testid="ai-score-value"
+              >
+                {formatPercent(result.prediction.ai_score, 1)}
+              </div>
+              <div className="mt-2 text-[13px] text-[var(--text-muted)]">AI model score</div>
+            </div>
+
+            <div>
+              <div className="text-[11px] font-medium tracking-[0.09em] text-[var(--text-muted)] uppercase">
+                Classification
+              </div>
+              <div
+                className="font-serif-editorial mt-1 text-[32px] leading-[1.12] tracking-[-0.01em] text-[var(--text-primary)] sm:text-[36px]"
+                data-testid="classification-label"
+              >
+                {result.prediction.display_label}
+              </div>
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-tech text-[11.5px] text-[var(--text-muted)]">
+                <span>Internal: {result.prediction.label}</span>
+                {result.model.seed !== null ? <span>Seed {result.model.seed}</span> : null}
+                {result.model.checkpoint_epoch !== null ? (
+                  <span>Epoch {result.model.checkpoint_epoch}</span>
+                ) : null}
+                <span>{result.prediction.calibrated ? "Calibrated" : "Uncalibrated"}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Horizontal Score Visualization with Threshold Tick */}
+          <div className="py-2">
+            <div
+              className="score-bar-track relative h-2.5 w-full overflow-visible"
+              role="meter"
+              aria-label="AI model score meter"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Number(aiPercent.toFixed(1))}
+            >
+              <div
+                className="score-bar-fill h-full"
+                style={{ width: `${aiPercent}%` }}
+              />
+              {/* Threshold marker tick */}
+              <div
+                aria-hidden="true"
+                className="absolute top-1/2 h-5 w-[1.5px] -translate-y-1/2 bg-[var(--text-secondary)]"
+                style={{ left: `${activeThreshold * 100}%` }}
+              />
+            </div>
+            <div className="mt-2.5 flex items-center justify-between text-[12px] text-[var(--text-muted)]">
+              <span>0% (Real)</span>
+              <span className="font-mono-tech text-[var(--text-secondary)]">
+                Threshold: {activeThreshold.toFixed(2)}
+                {result.prediction.threshold_is_custom ? " (custom)" : ""}
+              </span>
+              <span>100% (AI)</span>
+            </div>
+          </div>
+
+          {/* 3-Column Metrics Strip */}
+          <div className="mt-4 grid grid-cols-3 divide-x divide-[var(--border-subtle)] border-t border-[var(--border-subtle)] pt-4">
+            <div className="pr-3">
+              <div className="flex items-center gap-1.5 text-[12px] text-[var(--text-muted)]">
+                <ImageIcon className="h-3.5 w-3.5 shrink-0" />
+                <span>Real score</span>
+              </div>
+              <div className="font-mono-tech mt-1 whitespace-nowrap text-[15px] font-medium text-[var(--text-primary)] sm:text-[17px]">
+                {formatPercent(result.prediction.real_score, 1)}
+              </div>
+            </div>
+
+            <div className="px-3 sm:px-4">
+              <div className="flex items-center gap-1.5 text-[12px] text-[var(--text-muted)]">
+                <Maximize2 className="h-3.5 w-3.5 shrink-0" />
+                <span>Input size</span>
+              </div>
+              <div className="font-mono-tech mt-1 whitespace-nowrap text-[15px] font-medium text-[var(--text-primary)] sm:text-[17px]">
+                {result.execution.input_size[0]} × {result.execution.input_size[1]}
+              </div>
+            </div>
+
+            <div className="pl-3 sm:pl-4">
+              <div className="flex items-center gap-1.5 text-[12px] text-[var(--text-muted)]">
+                <Zap className="h-3.5 w-3.5 shrink-0" />
+                <span>Inference time</span>
+              </div>
+              <div className="font-mono-tech mt-1 whitespace-nowrap text-[15px] font-medium text-[var(--text-primary)] sm:text-[17px]">
+                {formatMs(result.execution.inference_time_ms)}
+              </div>
+            </div>
+          </div>
+
+          {/* Scientific Disclaimer Box */}
+          <div className="mt-4 flex items-start gap-2.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-inset)] px-3.5 py-3 text-[12px] leading-relaxed text-[var(--text-muted)]">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-secondary)]" />
+            <span>{result.disclaimer}</span>
+          </div>
+        </div>
+      ) : !selectedImage ? (
+        <div
+          data-testid="no-image-state"
+          className="flex min-h-[205px] flex-col items-center justify-center rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-6 text-center"
+        >
+          <p className="font-serif-editorial text-[24px] text-[var(--text-primary)]">
+            No image selected
+          </p>
+          <p className="mt-1.5 max-w-[380px] text-[13px] leading-relaxed text-[var(--text-muted)]">
+            Upload an image or choose a sample on the left to inspect original metadata and run
+            detection inference.
+          </p>
+        </div>
+      ) : !isRunnable ? (
+        <div
+          data-testid="model-unavailable-state"
+          className="flex min-h-[205px] flex-col items-center justify-center rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-6 text-center"
+        >
+          <p className="font-serif-editorial text-[24px] text-[var(--text-primary)]">
+            Model checkpoint unavailable
+          </p>
+          <p className="mt-1.5 max-w-[440px] text-[13px] leading-relaxed text-[var(--text-secondary)]">
+            {selectedModel?.availability_reason ||
+              "No verified local checkpoint is registered for this architecture. Register weights in webs/model_artifacts/manifest.json or start the backend with CIFAKER_DEMO_MODE=true for fixture preview."}
+          </p>
+        </div>
+      ) : (
+        <div
+          data-testid="image-ready-state"
+          className="flex min-h-[205px] flex-col items-center justify-center rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-6 text-center"
+        >
+          <p className="font-serif-editorial text-[24px] text-[var(--text-primary)]">
+            Ready for analysis
+          </p>
+          <p className="mt-1.5 max-w-[400px] text-[13px] leading-relaxed text-[var(--text-secondary)]">
+            <span className="font-mono-tech text-[var(--text-primary)]">
+              {selectedImage.filename}
+            </span>{" "}
+            is loaded ({selectedImage.width} × {selectedImage.height}, {selectedImage.formatLabel}).
+            Click <strong className="font-medium text-[var(--text-primary)]">Analyze image</strong>{" "}
+            to run {selectedModel?.display_name ?? "the selected model"}.
+          </p>
+        </div>
+      )}
+    </section>
+  );
+};
