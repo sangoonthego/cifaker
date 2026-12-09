@@ -45,6 +45,8 @@ class ModelRegistryEntry:
     checkpoint_epoch: int | None
     checkpoint_rel_path: str | None
     checkpoint_resolved_path: Path | None
+    config_rel_path: str | None
+    metrics_rel_path: str | None
     expected_sha256: str | None
     actual_sha256: str | None
     file_size_bytes: int | None
@@ -131,6 +133,8 @@ class ModelRegistry:
                 checkpoint_epoch=item.get("checkpoint_epoch"),
                 checkpoint_rel_path=item.get("checkpoint_path"),
                 checkpoint_resolved_path=None,
+                config_rel_path=None,
+                metrics_rel_path=None,
                 expected_sha256=item.get("checkpoint_sha256"),
                 actual_sha256=None,
                 file_size_bytes=None,
@@ -214,6 +218,21 @@ class ModelRegistry:
                         availability = "available"
                         reason = None
 
+        def _resolve_optional_metadata_rel_path(raw_meta_path: Any) -> str | None:
+            if not raw_meta_path:
+                return None
+            rel_str = str(raw_meta_path).strip().replace("\\", "/")
+            cand = Path(rel_str)
+            resolved = (
+                (artifacts_root / cand).resolve() if not cand.is_absolute() else cand.resolve()
+            )
+            if not resolved.is_relative_to(artifacts_root.resolve()) or not resolved.is_file():
+                return None
+            return rel_str
+
+        config_rel_path = _resolve_optional_metadata_rel_path(item.get("config_path"))
+        metrics_rel_path = _resolve_optional_metadata_rel_path(item.get("metrics_path"))
+
         return ModelRegistryEntry(
             model_id=model_id,
             display_name=str(item.get("display_name", adapter.display_name)),
@@ -226,6 +245,8 @@ class ModelRegistry:
             ),
             checkpoint_rel_path=str(raw_ckpt) if raw_ckpt else None,
             checkpoint_resolved_path=resolved_path,
+            config_rel_path=config_rel_path,
+            metrics_rel_path=metrics_rel_path,
             expected_sha256=str(expected_sha) if expected_sha else None,
             actual_sha256=actual_sha,
             file_size_bytes=file_size,

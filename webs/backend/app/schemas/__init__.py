@@ -48,6 +48,8 @@ class ModelSummary(BaseModel):
     seed: int | None
     checkpoint_epoch: int | None
     checkpoint_sha256: str | None
+    config_path: str | None = None
+    metrics_path: str | None = None
     dataset_release: str
     input_size: list[int]
     preprocessing: PreprocessInfo
