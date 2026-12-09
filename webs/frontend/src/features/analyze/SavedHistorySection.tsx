@@ -69,7 +69,12 @@ export const SavedHistorySection: React.FC = () => {
                   {items.map((item) => (
                     <tr key={item.analysis_id} className="text-[var(--text-body)]">
                       <td className="py-2.5 pr-4 font-mono-tech">
-                        {item.filename}{" "}
+                        <span
+                          className="inline-block max-w-[200px] truncate align-bottom sm:max-w-[260px]"
+                          title={item.filename}
+                        >
+                          {item.filename}
+                        </span>{" "}
                         <span className="text-[11.5px] text-[var(--text-muted)]">
                           ({item.width}×{item.height} {item.image_format})
                         </span>

@@ -240,7 +240,7 @@ export const ImageWorkspaceCard: React.FC = () => {
             data-testid="image-metadata-bar"
           >
             <div
-              className="surface-chip flex min-w-0 items-center gap-1.5 px-2.5 py-1.5 text-[12.5px] text-[var(--text-body)]"
+              className="surface-chip flex min-w-0 max-w-full items-center gap-1.5 px-2.5 py-1.5 text-[12.5px] text-[var(--text-body)] sm:max-w-[180px]"
               title={selectedImage.filename}
             >
               <ImageIcon className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
@@ -371,7 +371,7 @@ export const ImageWorkspaceCard: React.FC = () => {
               alt={selectedImage.filename}
               className="max-h-[82vh] max-w-[90vw] rounded-[12px] border border-[var(--border)] object-contain"
             />
-            <p className="font-mono-tech mt-2.5 text-center text-[12.5px] text-[var(--text-secondary)]">
+            <p className="font-mono-tech mx-auto mt-2.5 max-w-[90vw] break-all text-center text-[12.5px] text-[var(--text-secondary)]">
               {selectedImage.filename} · {selectedImage.width} × {selectedImage.height} ·{" "}
               {formatBytes(selectedImage.sizeBytes)} · {selectedImage.formatLabel}
             </p>
