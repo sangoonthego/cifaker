@@ -59,7 +59,7 @@ export const AnalysisResultCard: React.FC<AnalysisResultCardProps> = ({
     <section
       aria-label="Analysis result"
       aria-live="polite"
-      className="surface-panel p-5 sm:p-6"
+      className="surface-panel min-w-0 p-5 sm:p-6"
       data-testid="analysis-result-card"
     >
       {/* Card Header */}
@@ -131,7 +131,7 @@ export const AnalysisResultCard: React.FC<AnalysisResultCardProps> = ({
         >
           <AlertTriangle className="mb-3 h-6 w-6 text-[var(--text-secondary)]" />
           <p className="text-[15px] font-medium text-[var(--text-primary)]">Analysis failed</p>
-          <p className="mt-1.5 max-w-[440px] text-[13px] leading-relaxed text-[var(--text-secondary)]">
+          <p className="mt-1.5 w-full max-w-[440px] break-words text-[13px] leading-relaxed text-[var(--text-secondary)]">
             {errorMessage}
           </p>
         </div>
@@ -342,7 +342,7 @@ export const AnalysisResultCard: React.FC<AnalysisResultCardProps> = ({
           <p className="font-serif-editorial text-[24px] text-[var(--text-primary)]">
             Model checkpoint unavailable
           </p>
-          <p className="mt-1.5 max-w-[440px] text-[13px] leading-relaxed text-[var(--text-secondary)]">
+          <p className="mt-1.5 w-full max-w-[440px] break-words text-[13px] leading-relaxed text-[var(--text-secondary)]">
             {selectedModel?.availability_reason ||
               "No verified local checkpoint is registered for this architecture. Register weights in webs/model_artifacts/manifest.json or start the backend with CIFAKER_DEMO_MODE=true for fixture preview."}
           </p>
@@ -350,13 +350,16 @@ export const AnalysisResultCard: React.FC<AnalysisResultCardProps> = ({
       ) : (
         <div
           data-testid="image-ready-state"
-          className="flex min-h-[205px] flex-col items-center justify-center rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-6 text-center"
+          className="flex min-h-[205px] min-w-0 flex-col items-center justify-center overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-6 text-center"
         >
           <p className="font-serif-editorial text-[24px] text-[var(--text-primary)]">
             Ready for analysis
           </p>
-          <p className="mt-1.5 max-w-[400px] text-[13px] leading-relaxed text-[var(--text-secondary)]">
-            <span className="font-mono-tech text-[var(--text-primary)]">
+          <p className="mt-1.5 w-full max-w-[400px] text-[13px] leading-relaxed text-[var(--text-secondary)]">
+            <span
+              className="font-mono-tech inline-block max-w-[min(100%,280px)] truncate align-bottom text-[var(--text-primary)]"
+              title={selectedImage.filename}
+            >
               {selectedImage.filename}
             </span>{" "}
             is loaded ({selectedImage.width} × {selectedImage.height}, {selectedImage.formatLabel}).

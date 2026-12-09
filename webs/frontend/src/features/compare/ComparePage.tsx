@@ -124,7 +124,7 @@ export const ComparePage: React.FC = () => {
       ) : (
         <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-[360px_1fr]">
           {/* Left: Shared Original Image + Model Checklist */}
-          <div className="space-y-5">
+          <div className="min-w-0 space-y-5">
             <section className="surface-panel p-5">
               <div className="mb-3 flex items-center justify-between">
                 <span className="text-[14px] font-medium text-[var(--text-primary)]">
@@ -142,14 +142,17 @@ export const ComparePage: React.FC = () => {
                   data-testid="compare-active-image"
                 />
               </div>
-              <div className="mt-3 flex flex-wrap gap-2 font-mono-tech text-[11.5px] text-[var(--text-muted)]">
-                <span className="truncate">{selectedImage.filename}</span>
-                <span>·</span>
-                <span>
-                  {selectedImage.width} × {selectedImage.height}
-                </span>
-                <span>·</span>
-                <span>{formatBytes(selectedImage.sizeBytes)}</span>
+              <div className="mt-3 space-y-1 font-mono-tech text-[11.5px] text-[var(--text-muted)]">
+                <div className="truncate text-[var(--text-body)]" title={selectedImage.filename}>
+                  {selectedImage.filename}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span>
+                    {selectedImage.width} × {selectedImage.height}
+                  </span>
+                  <span>·</span>
+                  <span>{formatBytes(selectedImage.sizeBytes)}</span>
+                </div>
               </div>
             </section>
 
@@ -232,14 +235,14 @@ export const ComparePage: React.FC = () => {
           </div>
 
           {/* Right: Comparison Outcome Grid + Observational Agreement */}
-          <div className="space-y-5">
+          <div className="min-w-0 space-y-5">
             {errorMessage ? (
               <div
                 role="alert"
                 className="surface-panel flex items-start gap-3 p-5 text-[13.5px] text-[var(--text-body)]"
               >
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-secondary)]" />
-                <span>{errorMessage}</span>
+                <span className="min-w-0 break-words">{errorMessage}</span>
               </div>
             ) : null}
 

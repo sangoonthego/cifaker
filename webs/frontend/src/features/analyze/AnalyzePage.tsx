@@ -128,7 +128,7 @@ export const AnalyzePage: React.FC = () => {
       {/* Reference-faithful Two-Column Staggered Workspace (~46% Left / ~54% Right) */}
       <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-[46%_1fr] xl:gap-8">
         {/* Left Column: Editorial Hero + Input Image Panel */}
-        <div>
+        <div className="min-w-0">
           <div className="mb-6 pt-1">
             <h1 className="font-serif-editorial text-[44px] leading-[1.06] tracking-[-0.02em] text-[var(--text-primary)] sm:text-[50px] xl:text-[54px]">
               Look beyond the pixels.
@@ -142,7 +142,7 @@ export const AnalyzePage: React.FC = () => {
         </div>
 
         {/* Right Column: Detection Model Panel + Analysis Result Panel */}
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <ModelSelectorCard
             modelsData={modelsData}
             modelsLoading={modelsLoading}

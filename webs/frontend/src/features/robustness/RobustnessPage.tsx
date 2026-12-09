@@ -174,7 +174,7 @@ export const RobustnessPage: React.FC = () => {
       ) : (
         <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-[380px_1fr]">
           {/* Left: Perturbation Controls */}
-          <section className="surface-panel space-y-5 p-5 sm:p-6">
+          <section className="surface-panel min-w-0 space-y-5 p-5 sm:p-6">
             <div className="flex items-center gap-2">
               <Sliders className="h-4 w-4 text-[var(--text-secondary)]" />
               <h2 className="font-sans text-[16px] font-medium text-[var(--text-primary)]">
@@ -331,14 +331,14 @@ export const RobustnessPage: React.FC = () => {
           </section>
 
           {/* Right: Previews, Score Delta, and Condition Comparison */}
-          <div className="space-y-5">
+          <div className="min-w-0 space-y-5">
             {errorMessage ? (
               <div
                 role="alert"
                 className="surface-panel flex items-start gap-2.5 p-5 text-[13.5px] text-[var(--text-body)]"
               >
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{errorMessage}</span>
+                <span className="min-w-0 break-words">{errorMessage}</span>
               </div>
             ) : null}
 
@@ -496,14 +496,17 @@ export const RobustnessPage: React.FC = () => {
                 </section>
               </>
             ) : (
-              <section className="surface-panel flex min-h-[300px] flex-col items-center justify-center p-8 text-center">
+              <section className="surface-panel flex min-h-[300px] min-w-0 flex-col items-center justify-center overflow-hidden p-8 text-center">
                 <p className="font-serif-editorial text-[28px] text-[var(--text-primary)]">
                   Ready for perturbation test
                 </p>
-                <p className="mt-2 max-w-[460px] text-[13.5px] leading-relaxed text-[var(--text-secondary)]">
+                <p className="mt-2 w-full max-w-[460px] text-[13.5px] leading-relaxed text-[var(--text-secondary)]">
                   Choose a JPEG quality or native downsampling scale on the left, or run the full
                   6-condition M2 suite to inspect score shifts on{" "}
-                  <span className="font-mono-tech text-[var(--text-primary)]">
+                  <span
+                    className="font-mono-tech inline-block max-w-[min(100%,300px)] truncate align-bottom text-[var(--text-primary)]"
+                    title={selectedImage.filename}
+                  >
                     {selectedImage.filename}
                   </span>
                   .
