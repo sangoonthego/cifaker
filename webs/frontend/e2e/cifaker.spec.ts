@@ -27,7 +27,8 @@ test.describe("Cifaker End-to-End Workflow (Fixture Checkpoint Backend)", () => 
     await page.getByTestId("analyze-image-button").click();
 
     await expect(page.getByTestId("prediction-outcome")).toBeVisible();
-    await expect(page.getByTestId("ai-score-value")).toContainText("%");
+    await expect(page.getByTestId("primary-score-value")).toContainText("%");
+    await expect(page.getByTestId("primary-score-caption")).toHaveText("Predicted class score");
     await expect(page.getByTestId("classification-label")).toContainText(
       /Likely (AI-generated|real)/,
     );

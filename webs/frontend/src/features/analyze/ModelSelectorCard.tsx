@@ -14,6 +14,7 @@ import {
   Target,
 } from "lucide-react";
 import { useAnalysisStore } from "@/stores/analysis-store";
+import { MonochromeSelect } from "@/components/ui/MonochromeSelect";
 import type { ModelListResponse, ModelSummary } from "@/types/api";
 
 const ARCHITECTURE_ORDER = [
@@ -257,33 +258,36 @@ export const ModelSelectorCard: React.FC<ModelSelectorCardProps> = ({
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             {/* Registered Checkpoint / Seed Variant */}
             <div>
-              <label
-                htmlFor="checkpoint-variant-select"
+              <span
+                id="checkpoint-variant-label"
                 className="mb-1.5 block text-[12px] font-medium text-[var(--text-secondary)]"
               >
                 Registered experiment &amp; seed
-              </label>
-              <select
+              </span>
+              <MonochromeSelect
                 id="checkpoint-variant-select"
+                labelId="checkpoint-variant-label"
+                testId="checkpoint-variant-select"
                 value={selectedModel.model_id}
-                onChange={(e) => {
-                  const next = activeVariants.find((v) => v.model_id === e.target.value);
+                onChange={(nextId) => {
+                  const next = activeVariants.find((v) => v.model_id === nextId);
                   if (next) setSelectedModelId(next.model_id, next.decision_threshold);
                 }}
-                className="w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[13px] text-[var(--text-primary)]"
-              >
-                {activeVariants.map((variant) => (
-                  <option key={variant.model_id} value={variant.model_id}>
-                    {variant.experiment_id} · Seed {variant.seed ?? "—"}
-                    {variant.checkpoint_epoch !== null ? ` (Epoch ${variant.checkpoint_epoch})` : ""}
-                    {variant.availability === "available"
-                      ? " — Ready"
-                      : demoMode && variant.demo_runnable
-                        ? " — Demo fixture"
-                        : " — Not installed"}
-                  </option>
-                ))}
-              </select>
+                options={activeVariants.map((variant) => {
+                  const isReady = variant.availability === "available";
+                  const isDemo = !isReady && demoMode && variant.demo_runnable;
+                  return {
+                    value: variant.model_id,
+                    label: `${variant.experiment_id} · Seed ${variant.seed ?? "—"}`,
+                    meta:
+                      variant.checkpoint_epoch !== null
+                        ? `Epoch ${variant.checkpoint_epoch}`
+                        : "No local checkpoint",
+                    badge: isReady ? "Ready" : isDemo ? "Demo" : "Not installed",
+                    available: isReady || isDemo,
+                  };
+                })}
+              />
             </div>
 
             {/* Decision Threshold Control */}
