@@ -1,0 +1,193 @@
+{
+  "schema_version": "1.0",
+  "description": "Example Cifaker / ProofLens model registry manifest. Copy to manifest.json and fill verified local paths & SHA-256 checksums for available trained checkpoints.",
+  "dataset_release": "genimage-120k-v1",
+  "models": [
+    {
+      "model_id": "resnet50-b00-seed42",
+      "display_name": "ResNet50",
+      "architecture": "resnet50",
+      "short_description": "Strong baseline, well-studied",
+      "experiment_id": "B00",
+      "seed": 42,
+      "checkpoint_epoch": 22,
+      "checkpoint_path": "resnet50/b00/seed_42/best_model.pt",
+      "checkpoint_sha256": null,
+      "dataset_release": "genimage-120k-v1",
+      "input_size": [224, 224],
+      "preprocessing": {
+        "mode": "RGB",
+        "resize_strategy": "direct_resize",
+        "interpolation": "bilinear",
+        "antialias": true,
+        "mean": [0.485, 0.456, 0.406],
+        "std": [0.229, 0.224, 0.225],
+        "verified": true
+      },
+      "label_mapping": {
+        "0": "REAL",
+        "1": "FAKE"
+      },
+      "decision_threshold": 0.5,
+      "output_type": "binary_logit",
+      "calibrated": false,
+      "default_for_architecture": true,
+      "notes": "Verified ResNet50 B00 baseline contract from notebooks/resnet-50/01_resnet50_baseline.ipynb (epoch 22/27, Dev Macro F1 0.9951). Place exported best_model.pt under CIFAKER_ARTIFACTS_ROOT."
+    },
+    {
+      "model_id": "resnet50-b00-seed123",
+      "display_name": "ResNet50",
+      "architecture": "resnet50",
+      "short_description": "Strong baseline, well-studied",
+      "experiment_id": "B00",
+      "seed": 123,
+      "checkpoint_epoch": 12,
+      "checkpoint_path": "resnet50/b00/seed_123/best_model.pt",
+      "checkpoint_sha256": null,
+      "dataset_release": "genimage-120k-v1",
+      "input_size": [224, 224],
+      "preprocessing": {
+        "mode": "RGB",
+        "resize_strategy": "direct_resize",
+        "interpolation": "bilinear",
+        "antialias": true,
+        "mean": [0.485, 0.456, 0.406],
+        "std": [0.229, 0.224, 0.225],
+        "verified": true
+      },
+      "label_mapping": {
+        "0": "REAL",
+        "1": "FAKE"
+      },
+      "decision_threshold": 0.5,
+      "output_type": "binary_logit",
+      "calibrated": false,
+      "default_for_architecture": false,
+      "notes": "Verified ResNet50 B00 multi-seed run from notebooks/resnet-50/03_resnet50_multiseed.ipynb (epoch 12/17, Dev Macro F1 0.9948)."
+    },
+    {
+      "model_id": "resnet50-b00-seed2026",
+      "display_name": "ResNet50",
+      "architecture": "resnet50",
+      "short_description": "Strong baseline, well-studied",
+      "experiment_id": "B00",
+      "seed": 2026,
+      "checkpoint_epoch": 11,
+      "checkpoint_path": "resnet50/b00/seed_2026/best_model.pt",
+      "checkpoint_sha256": null,
+      "dataset_release": "genimage-120k-v1",
+      "input_size": [224, 224],
+      "preprocessing": {
+        "mode": "RGB",
+        "resize_strategy": "direct_resize",
+        "interpolation": "bilinear",
+        "antialias": true,
+        "mean": [0.485, 0.456, 0.406],
+        "std": [0.229, 0.224, 0.225],
+        "verified": true
+      },
+      "label_mapping": {
+        "0": "REAL",
+        "1": "FAKE"
+      },
+      "decision_threshold": 0.5,
+      "output_type": "binary_logit",
+      "calibrated": false,
+      "default_for_architecture": false,
+      "notes": "Verified ResNet50 B00 multi-seed run from notebooks/resnet-50/03_resnet50_multiseed.ipynb (epoch 11/16, Dev Macro F1 0.9944)."
+    },
+    {
+      "model_id": "mobilenetv3-large-b00-seed42",
+      "display_name": "MobileNetV3-Large",
+      "architecture": "mobilenetv3_large",
+      "short_description": "Lightweight & efficient",
+      "experiment_id": "B00",
+      "seed": 42,
+      "checkpoint_epoch": null,
+      "checkpoint_path": null,
+      "checkpoint_sha256": null,
+      "dataset_release": "genimage-120k-v1",
+      "input_size": [224, 224],
+      "preprocessing": {
+        "mode": "RGB",
+        "resize_strategy": "direct_resize",
+        "interpolation": "bilinear",
+        "antialias": true,
+        "mean": [0.485, 0.456, 0.406],
+        "std": [0.229, 0.224, 0.225],
+        "verified": false
+      },
+      "label_mapping": {
+        "0": "REAL",
+        "1": "FAKE"
+      },
+      "decision_threshold": 0.5,
+      "output_type": "binary_logit",
+      "calibrated": false,
+      "default_for_architecture": true,
+      "notes": "Training checkpoint and preprocessing contract not yet verified in this repository; adapter ready for team integration."
+    },
+    {
+      "model_id": "densenet121-b00-seed42",
+      "display_name": "DenseNet121",
+      "architecture": "densenet121",
+      "short_description": "Feature reuse & robust",
+      "experiment_id": "B00",
+      "seed": 42,
+      "checkpoint_epoch": null,
+      "checkpoint_path": null,
+      "checkpoint_sha256": null,
+      "dataset_release": "genimage-120k-v1",
+      "input_size": [224, 224],
+      "preprocessing": {
+        "mode": "RGB",
+        "resize_strategy": "direct_resize",
+        "interpolation": "bilinear",
+        "antialias": true,
+        "mean": [0.485, 0.456, 0.406],
+        "std": [0.229, 0.224, 0.225],
+        "verified": false
+      },
+      "label_mapping": {
+        "0": "REAL",
+        "1": "FAKE"
+      },
+      "decision_threshold": 0.5,
+      "output_type": "binary_logit",
+      "calibrated": false,
+      "default_for_architecture": true,
+      "notes": "Training checkpoint and preprocessing contract not yet verified in this repository; adapter ready for team integration."
+    },
+    {
+      "model_id": "convnext-tiny-b00-seed42",
+      "display_name": "ConvNeXt-Tiny",
+      "architecture": "convnext_tiny",
+      "short_description": "Modern CNN with strong accuracy",
+      "experiment_id": "B00",
+      "seed": 42,
+      "checkpoint_epoch": null,
+      "checkpoint_path": null,
+      "checkpoint_sha256": null,
+      "dataset_release": "genimage-120k-v1",
+      "input_size": [224, 224],
+      "preprocessing": {
+        "mode": "RGB",
+        "resize_strategy": "direct_resize",
+        "interpolation": "bilinear",
+        "antialias": true,
+        "mean": [0.485, 0.456, 0.406],
+        "std": [0.229, 0.224, 0.225],
+        "verified": false
+      },
+      "label_mapping": {
+        "0": "REAL",
+        "1": "FAKE"
+      },
+      "decision_threshold": 0.5,
+      "output_type": "binary_logit",
+      "calibrated": false,
+      "default_for_architecture": true,
+      "notes": "Training checkpoint and preprocessing contract not yet verified in this repository; adapter ready for team integration."
+    }
+  ]
+}
