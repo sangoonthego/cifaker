@@ -1,0 +1,47 @@
+# Web application runtime, local databases, caches, uploads, and model binaries
+runtime/database/*.db
+runtime/database/*.sqlite
+runtime/database/*.sqlite3
+runtime/database/*.db-journal
+runtime/database/*.db-wal
+runtime/database/*.db-shm
+runtime/cache/*
+!runtime/cache/.gitkeep
+runtime/database/.gitkeep
+
+# Local environment files and secrets
+.env
+.env.local
+backend/.env
+frontend/.env
+frontend/.env.local
+
+# Python virtual environments and caches
+backend/.venv/
+backend/__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Node dependencies, build output, and test artifacts
+frontend/node_modules/
+frontend/dist/
+frontend/playwright-report/
+frontend/test-results/
+frontend/coverage/
+docs/screenshots/*.tmp.png
+
+# Model binary checkpoints (never commit weights to Git)
+model_artifacts/*.pt
+model_artifacts/*.pth
+model_artifacts/*.ckpt
+model_artifacts/*.safetensors
+model_artifacts/*.onnx
+model_artifacts/**/*.pt
+model_artifacts/**/*.pth
+model_artifacts/**/*.ckpt
+model_artifacts/**/*.safetensors
+model_artifacts/**/*.onnx
+model_artifacts/manifest.json
+docs/screenshots
