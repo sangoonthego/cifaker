@@ -1,0 +1,10 @@
+{
+  "epoch": 27,
+  "checkpoint": "last_checkpoint.pt",
+  "checkpoint_sha256": "cfdd2fd3e11ad5ed6ff7de62b1ed1df7710cb6e49ae9ee9138dbc24f6a7c4676",
+  "checkpoint_bytes": 376994743,
+  "config_fingerprint": "3a977dcc72b5147059238b657a7870d69faced553bebc5f1d00cebad528e96de",
+  "best_epoch": 22,
+  "best_dev_macro_f1": 0.9950999940709928,
+  "verified_at_utc": "2026-11-25T00:19:33.104377+00:00"
+}

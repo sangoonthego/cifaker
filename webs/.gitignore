@@ -1,47 +1,59 @@
-# Web application runtime, local databases, caches, uploads, and model binaries
-runtime/database/*.db
-runtime/database/*.sqlite
-runtime/database/*.sqlite3
-runtime/database/*.db-journal
-runtime/database/*.db-wal
-runtime/database/*.db-shm
-runtime/cache/*
-!runtime/cache/.gitkeep
-runtime/database/.gitkeep
-
-# Local environment files and secrets
-.env
-.env.local
-backend/.env
-frontend/.env
-frontend/.env.local
-
-# Python virtual environments and caches
-backend/.venv/
-backend/__pycache__/
-**/__pycache__/
-*.py[cod]
-.pytest_cache/
-.ruff_cache/
-
-# Node dependencies, build output, and test artifacts
-frontend/node_modules/
-frontend/dist/
-frontend/playwright-report/
-frontend/test-results/
-frontend/coverage/
-docs/screenshots/*.tmp.png
-
-# Model binary checkpoints (never commit weights to Git)
+# Trained model weights and checkpoints (never commit binaries to Git)
 model_artifacts/*.pt
 model_artifacts/*.pth
 model_artifacts/*.ckpt
 model_artifacts/*.safetensors
 model_artifacts/*.onnx
+model_artifacts/*.bin
 model_artifacts/**/*.pt
 model_artifacts/**/*.pth
 model_artifacts/**/*.ckpt
 model_artifacts/**/*.safetensors
 model_artifacts/**/*.onnx
-model_artifacts/manifest.json
+model_artifacts/**/*.bin
+
+# Large model archives
+model_artifacts/**/*.zip
+model_artifacts/**/*.tar
+model_artifacts/**/*.tar.gz
+model_artifacts/**/*.tgz
+model_artifacts/**/*.7z
+
+# Local runtime data, databases, uploads, and caches
+runtime/
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Local environment configuration and secrets
+.env
+.env.*
+backend/.env
+backend/.env.*
+frontend/.env
+frontend/.env.*
+!.env.example
+!backend/.env.example
+!frontend/.env.example
+
+# Python virtual environments and caches
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/
+**/.ruff_cache/
+*.py[cod]
+
+# Frontend dependencies, build output, and test artifacts
+**/node_modules/
+**/dist/
+**/coverage/
+**/playwright-report/
+**/test-results/
 docs/screenshots

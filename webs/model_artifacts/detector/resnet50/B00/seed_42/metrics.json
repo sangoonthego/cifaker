@@ -1,0 +1,114 @@
+{
+  "project": "ProofLens",
+  "model_name": "resnet50",
+  "experiment_id": "baseline",
+  "seed": 42,
+  "dataset_release": "genimage-120k-v1",
+  "sampling_plan_id": "plan_5f4143bb761cac8c",
+  "manifest_sha256": "cdfcf83caddb37bb98c56c644b9556b88051f3235da7c0b890f54f4f7f6327ce",
+  "dataset_quality_status": "ACCEPTED_WITH_LIMITATIONS",
+  "config_fingerprint": "3a977dcc72b5147059238b657a7870d69faced553bebc5f1d00cebad528e96de",
+  "repository_commit": "d3d313cdb1b46d951ff5ddc863ae501e194a5d3a",
+  "checkpoint": {
+    "selected_epoch": 22,
+    "selection_metric": "dev_macro_f1",
+    "selection_split": "dev",
+    "path": "/content/drive/MyDrive/cifaker/models/Resnet50/genimage-120k-v1/baseline/seed_42/best_model.pt",
+    "sha256": "41253b356829447ff7b0d5eb74d6c2f4b0cd863bcd3ef7257333d7c0343368cc"
+  },
+  "evaluation": {
+    "split": "dev",
+    "num_images": 10000,
+    "decision_threshold": 0.5,
+    "metrics": {
+      "loss": 0.016308519665844505,
+      "accuracy": 0.9951,
+      "precision_fake": 0.9940131710237478,
+      "recall_fake": 0.9962,
+      "f1_fake": 0.9951053840775147,
+      "macro_f1": 0.9950999940709928,
+      "balanced_accuracy": 0.9951,
+      "auroc": 0.9998258,
+      "average_precision": 0.99982416854126,
+      "specificity": 0.994,
+      "false_positive_rate": 0.006,
+      "false_negative_rate": 0.0038,
+      "tn": 4970,
+      "fp": 30,
+      "fn": 19,
+      "tp": 4981,
+      "num_samples": 10000,
+      "threshold": 0.5,
+      "epoch": 22,
+      "phase": "dev",
+      "duration_seconds": 34.99249702899942,
+      "images_per_second": 285.7755475898926,
+      "optimizer_steps": 0,
+      "amp_skipped_steps": 0,
+      "peak_gpu_memory_gib": 0.4767494201660156
+    },
+    "metric_reproduction_passed": true,
+    "correct_predictions": 9951,
+    "incorrect_predictions": 49,
+    "confusion_matrix": [
+      [
+        4970,
+        30
+      ],
+      [
+        19,
+        4981
+      ]
+    ],
+    "confusion_matrix_labels": [
+      "REAL",
+      "FAKE"
+    ],
+    "generator_groups": 6,
+    "independent_test_performance": false
+  },
+  "training": {
+    "completed_epochs": 27,
+    "stop_reason": "EARLY_STOPPING"
+  },
+  "artifacts": {
+    "predictions": {
+      "path": "/content/drive/MyDrive/cifaker/models/Resnet50/genimage-120k-v1/baseline/seed_42/dev_predictions.parquet",
+      "sha256": "6315cb4d5da4c24a78dda3d58c78c20b64d6f371cc5a7caac79a39a21c5920a9"
+    },
+    "generator_group_metrics": {
+      "path": "/content/drive/MyDrive/cifaker/models/Resnet50/genimage-120k-v1/baseline/seed_42/dev_group_metrics.csv",
+      "sha256": "7914a05632ea71ed69f949f95d25725a7cdbf946f60e4a6c4104ac31f596c4d1"
+    },
+    "metric_reproduction": {
+      "path": "/content/drive/MyDrive/cifaker/models/Resnet50/genimage-120k-v1/baseline/seed_42/metric_reproduction.csv",
+      "sha256": "f1f83e16da897f478ecff0c09854b5e94265ba2abd5a69d722f1a76a9a6b7684"
+    },
+    "figures": {
+      "learning_curves.png": {
+        "path": "/content/drive/MyDrive/cifaker/models/Resnet50/genimage-120k-v1/baseline/seed_42/figures/learning_curves.png",
+        "sha256": "ce7b05558d501b75b2ace68ff6428c586de9d79bac9d1b6fff9d27fd32ccbc49"
+      },
+      "development_evaluation.png": {
+        "path": "/content/drive/MyDrive/cifaker/models/Resnet50/genimage-120k-v1/baseline/seed_42/figures/development_evaluation.png",
+        "sha256": "3c6be01dbefadcceda340dc553e8f4c49ceef699c496b8ff2971f6147773afa5"
+      },
+      "prediction_distributions.png": {
+        "path": "/content/drive/MyDrive/cifaker/models/Resnet50/genimage-120k-v1/baseline/seed_42/figures/prediction_distributions.png",
+        "sha256": "c3fb6c282bb4649b9e52e6166306c483f136869d228088e2d4b7f9a27b844650"
+      }
+    }
+  },
+  "research_controls": {
+    "training_performed": false,
+    "threshold_optimized": false,
+    "jpeg_augmentation": false,
+    "resolution_augmentation": false,
+    "test_images_loaded": false,
+    "test_sets_evaluated": false,
+    "dataset_modified": false,
+    "development_results_only": true
+  },
+  "evaluation_duration_seconds": 50.195,
+  "evaluated_at_utc": "2026-11-25T00:24:02.024913+00:00"
+}
