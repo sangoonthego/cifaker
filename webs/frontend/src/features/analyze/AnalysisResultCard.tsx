@@ -9,7 +9,8 @@ import {
   Zap,
 } from "lucide-react";
 import type { ModelSummary, PredictResponse, SelectedImageAsset } from "@/types/api";
-import { formatMs, formatPercent } from "@/utils/format";
+import { formatMs } from "@/utils/format";
+import { derivePredictionDisplay } from "@/utils/prediction-display";
 
 export type InferencePhase =
   | "idle"
@@ -49,8 +50,10 @@ export const AnalysisResultCard: React.FC<AnalysisResultCardProps> = ({
       ? `${selectedModel.display_name} · ${selectedModel.experiment_id}`
       : "—";
 
-  const activeThreshold = result ? result.prediction.threshold : threshold;
-  const aiPercent = result ? Math.min(100, Math.max(0, result.prediction.ai_score * 100)) : 0;
+  const display = result ? derivePredictionDisplay(result.prediction) : null;
+  const isRealPredicted = display?.predictedLabel === "REAL";
+  const isFakePredicted = display?.predictedLabel === "FAKE";
+  void threshold;
 
   return (
     <section
@@ -60,7 +63,7 @@ export const AnalysisResultCard: React.FC<AnalysisResultCardProps> = ({
       data-testid="analysis-result-card"
     >
       {/* Card Header */}
-      <div className="mb-5 flex items-start justify-between gap-3">
+      <div className="mb-4 flex items-start justify-between gap-3">
         <div className="flex items-start gap-2.5">
           <BarChart2 className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[var(--text-secondary)]" />
           <div>
@@ -132,18 +135,23 @@ export const AnalysisResultCard: React.FC<AnalysisResultCardProps> = ({
             {errorMessage}
           </p>
         </div>
-      ) : result ? (
+      ) : result && display ? (
         <div className="animate-fade-in" data-testid="prediction-outcome">
           {/* Primary Score & Classification Row */}
-          <div className="grid grid-cols-1 items-center gap-4 pb-5 sm:grid-cols-[auto_1fr] sm:gap-7">
+          <div className="grid grid-cols-1 items-center gap-4 pb-4 sm:grid-cols-[auto_1fr] sm:gap-7">
             <div className="sm:border-r sm:border-[var(--border-subtle)] sm:pr-7">
               <div
                 className="font-sans text-[50px] leading-none font-normal tracking-[-0.03em] text-[var(--text-primary)] tabular-nums sm:text-[56px]"
-                data-testid="ai-score-value"
+                data-testid="primary-score-value"
               >
-                {formatPercent(result.prediction.ai_score, 1)}
+                {display.primaryPercentText}
               </div>
-              <div className="mt-2 text-[13px] text-[var(--text-muted)]">AI model score</div>
+              <div
+                className="mt-2 text-[13px] text-[var(--text-muted)]"
+                data-testid="primary-score-caption"
+              >
+                {display.primaryCaption}
+              </div>
             </div>
 
             <div>
@@ -154,7 +162,7 @@ export const AnalysisResultCard: React.FC<AnalysisResultCardProps> = ({
                 className="font-serif-editorial mt-1 text-[32px] leading-[1.12] tracking-[-0.01em] text-[var(--text-primary)] sm:text-[36px]"
                 data-testid="classification-label"
               >
-                {result.prediction.display_label}
+                {display.displayLabel}
               </div>
               <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-tech text-[11.5px] text-[var(--text-muted)]">
                 <span>Internal: {result.prediction.label}</span>
@@ -167,46 +175,122 @@ export const AnalysisResultCard: React.FC<AnalysisResultCardProps> = ({
             </div>
           </div>
 
-          {/* Horizontal Score Visualization with Threshold Tick */}
-          <div className="py-2">
+          {/* Monochrome Class-Score Distribution Bar (Predicted class highlighted brightly) */}
+          <div className="py-1" data-testid="score-distribution-section">
+            <div className="mb-1.5 flex items-center justify-between gap-2 text-[12px]">
+              <span
+                data-testid="distribution-real-label"
+                className={
+                  isRealPredicted
+                    ? "font-medium text-[var(--text-primary)]"
+                    : "text-[var(--text-muted)]"
+                }
+              >
+                Real{" "}
+                <span className="font-mono-tech">{display.realPercentText}</span>
+              </span>
+              <span
+                data-testid="distribution-ai-label"
+                className={
+                  isFakePredicted
+                    ? "font-medium text-[var(--text-primary)]"
+                    : "text-[var(--text-muted)]"
+                }
+              >
+                AI-generated{" "}
+                <span className="font-mono-tech">{display.aiPercentText}</span>
+              </span>
+            </div>
+
             <div
-              className="score-bar-track relative h-2.5 w-full overflow-visible"
-              role="meter"
-              aria-label="AI model score meter"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Number(aiPercent.toFixed(1))}
+              className="score-bar-track flex h-2.5 w-full overflow-hidden"
+              role="img"
+              aria-label={`Class score distribution: Real ${display.realPercentText}, AI-generated ${display.aiPercentText}`}
             >
               <div
-                className="score-bar-fill h-full"
-                style={{ width: `${aiPercent}%` }}
+                data-testid="distribution-real-segment"
+                data-active={isRealPredicted ? "true" : "false"}
+                className="h-full transition-all duration-300"
+                style={{
+                  width: `${display.realPercent}%`,
+                  background: isRealPredicted ? "var(--bar-fill)" : "var(--border-highlight)",
+                  opacity: isRealPredicted ? 1 : 0.45,
+                }}
               />
-              {/* Threshold marker tick */}
+              {display.realPercent > 0 && display.aiPercent > 0 ? (
+                <div
+                  aria-hidden="true"
+                  className="h-full w-px shrink-0 bg-[var(--background-deep)]"
+                />
+              ) : null}
               <div
-                aria-hidden="true"
-                className="absolute top-1/2 h-5 w-[1.5px] -translate-y-1/2 bg-[var(--text-secondary)]"
-                style={{ left: `${activeThreshold * 100}%` }}
+                data-testid="distribution-ai-segment"
+                data-active={isFakePredicted ? "true" : "false"}
+                className="h-full transition-all duration-300"
+                style={{
+                  width: `${display.aiPercent}%`,
+                  background: isFakePredicted ? "var(--bar-fill)" : "var(--border-highlight)",
+                  opacity: isFakePredicted ? 1 : 0.45,
+                }}
               />
             </div>
-            <div className="mt-2.5 flex items-center justify-between text-[12px] text-[var(--text-muted)]">
-              <span>0% (Real)</span>
-              <span className="font-mono-tech text-[var(--text-secondary)]">
-                Threshold: {activeThreshold.toFixed(2)}
-                {result.prediction.threshold_is_custom ? " (custom)" : ""}
-              </span>
-              <span>100% (AI)</span>
+
+            {/* Separate, Explicitly Labeled AI-Score Threshold Axis */}
+            <div
+              className="mt-2.5 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-inset)]/70 px-2.5 py-1.5"
+              data-testid="ai-threshold-axis"
+            >
+              <div className="mb-1 flex items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
+                <span>AI-score decision axis</span>
+                <span className="font-mono-tech text-[var(--text-secondary)]">
+                  AI threshold: {display.threshold.toFixed(2)}
+                  {display.thresholdIsCustom ? " (custom)" : ""}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="shrink-0 font-mono-tech text-[10px] text-[var(--text-muted)]">
+                  0% AI
+                </span>
+                <div
+                  className="relative h-1.5 w-full rounded-full bg-[var(--bar-track)]"
+                  role="meter"
+                  aria-label="AI-generated score relative to AI decision threshold"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Number(display.aiPercent.toFixed(1))}
+                >
+                  <div
+                    className="h-full rounded-full bg-[var(--text-secondary)] transition-all duration-300"
+                    style={{ width: `${display.aiPercent}%`, opacity: 0.7 }}
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute top-1/2 h-3 w-[1.5px] -translate-y-1/2 bg-[var(--text-primary)]"
+                    style={{ left: `${display.thresholdPercent}%` }}
+                  />
+                </div>
+                <span className="shrink-0 font-mono-tech text-[10px] text-[var(--text-muted)]">
+                  100% AI
+                </span>
+              </div>
             </div>
           </div>
 
           {/* 3-Column Metrics Strip */}
-          <div className="mt-4 grid grid-cols-3 divide-x divide-[var(--border-subtle)] border-t border-[var(--border-subtle)] pt-4">
+          <div className="mt-3 grid grid-cols-3 divide-x divide-[var(--border-subtle)] border-t border-[var(--border-subtle)] pt-3">
             <div className="pr-3">
-              <div className="flex items-center gap-1.5 text-[12px] text-[var(--text-muted)]">
+              <div
+                className="flex items-center gap-1.5 text-[12px] text-[var(--text-muted)]"
+                data-testid="secondary-score-label"
+              >
                 <ImageIcon className="h-3.5 w-3.5 shrink-0" />
-                <span>Real score</span>
+                <span>{display.secondaryLabel}</span>
               </div>
-              <div className="font-mono-tech mt-1 whitespace-nowrap text-[15px] font-medium text-[var(--text-primary)] sm:text-[17px]">
-                {formatPercent(result.prediction.real_score, 1)}
+              <div
+                className="font-mono-tech mt-1 whitespace-nowrap text-[15px] font-medium text-[var(--text-primary)] sm:text-[17px]"
+                data-testid="secondary-score-value"
+              >
+                {display.secondaryPercentText}
               </div>
             </div>
 
@@ -232,7 +316,7 @@ export const AnalysisResultCard: React.FC<AnalysisResultCardProps> = ({
           </div>
 
           {/* Scientific Disclaimer Box */}
-          <div className="mt-4 flex items-start gap-2.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-inset)] px-3.5 py-3 text-[12px] leading-relaxed text-[var(--text-muted)]">
+          <div className="mt-3 flex items-start gap-2.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-inset)] px-3.5 py-2.5 text-[12px] leading-relaxed text-[var(--text-muted)]">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-secondary)]" />
             <span>{result.disclaimer}</span>
           </div>

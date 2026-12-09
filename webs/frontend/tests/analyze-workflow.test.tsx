@@ -300,7 +300,10 @@ describe("Cifaker Analyze, Availability, Stale State, and Cross-Route Session", 
     await user.click(screen.getByTestId("analyze-image-button"));
 
     expect(await screen.findByTestId("prediction-outcome")).toBeInTheDocument();
-    expect(screen.getByTestId("ai-score-value")).toHaveTextContent("80.2%");
+    expect(screen.getByTestId("primary-score-value")).toHaveTextContent("80.2%");
+    expect(screen.getByTestId("primary-score-caption")).toHaveTextContent("Predicted class score");
+    expect(screen.getByTestId("secondary-score-label")).toHaveTextContent("Real score");
+    expect(screen.getByTestId("secondary-score-value")).toHaveTextContent("19.8%");
     expect(screen.getByTestId("classification-label")).toHaveTextContent("Likely AI-generated");
     // Verify exact original unmodified bytes were sent in multipart form
     expect(lastFormData).not.toBeNull();

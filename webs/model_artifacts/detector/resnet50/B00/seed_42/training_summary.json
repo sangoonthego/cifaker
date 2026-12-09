@@ -1,0 +1,73 @@
+{
+  "project": "ProofLens",
+  "experiment_id": "baseline",
+  "model_name": "resnet50",
+  "seed": 42,
+  "engine_version": "resnet50_baseline_engine_v1",
+  "dataset": {
+    "release_id": "genimage-120k-v1",
+    "sampling_plan_id": "plan_5f4143bb761cac8c",
+    "manifest_sha256": "cdfcf83caddb37bb98c56c644b9556b88051f3235da7c0b890f54f4f7f6327ce",
+    "train_images": 80000,
+    "dev_images": 10000,
+    "quality_status": "ACCEPTED_WITH_LIMITATIONS"
+  },
+  "configuration": {
+    "config_fingerprint": "3a977dcc72b5147059238b657a7870d69faced553bebc5f1d00cebad528e96de",
+    "repository_commit": "d3d313cdb1b46d951ff5ddc863ae501e194a5d3a",
+    "batch_size": 32,
+    "effective_batch_size": 32,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.0001,
+    "max_epochs": 30,
+    "early_stopping_patience": 5,
+    "amp_enabled": true,
+    "decision_threshold": 0.5
+  },
+  "execution": {
+    "training_completed": true,
+    "stop_reason": "EARLY_STOPPING",
+    "completed_epochs": 27,
+    "session_start_epoch": 1,
+    "epochs_completed_this_session": 27,
+    "resumed_training": false,
+    "total_optimizer_steps": 67474,
+    "total_amp_skipped_steps": 26,
+    "total_epoch_compute_seconds": 11346.439695709998,
+    "current_session_wall_seconds": 12105.31,
+    "mean_train_throughput": 207.4613577109627,
+    "max_peak_gpu_memory_gib": 1.6831064224243164
+  },
+  "best_epoch_metrics": {
+    "epoch": 22,
+    "train_loss": 0.005399189601006083,
+    "train_accuracy": 0.9981375,
+    "train_macro_f1": 0.9981374999927246,
+    "dev_loss": 0.016308519665844505,
+    "dev_accuracy": 0.9951,
+    "dev_macro_f1": 0.9950999940709928,
+    "dev_auroc": 0.9998258,
+    "dev_average_precision": 0.99982416854126,
+    "dev_precision_fake": 0.9940131710237478,
+    "dev_recall_fake": 0.9962,
+    "dev_false_positive_rate": 0.006,
+    "dev_false_negative_rate": 0.0038
+  },
+  "artifacts": {
+    "best_model_path": "/content/drive/MyDrive/cifaker/models/Resnet50/genimage-120k-v1/baseline/seed_42/best_model.pt",
+    "best_model_sha256": "41253b356829447ff7b0d5eb74d6c2f4b0cd863bcd3ef7257333d7c0343368cc",
+    "resumable_checkpoint_path": "/content/drive/MyDrive/cifaker/models/Resnet50/genimage-120k-v1/baseline/seed_42/last_checkpoint.pt",
+    "resumable_checkpoint_sha256": "cfdd2fd3e11ad5ed6ff7de62b1ed1df7710cb6e49ae9ee9138dbc24f6a7c4676",
+    "training_history_path": "/content/drive/MyDrive/cifaker/models/Resnet50/genimage-120k-v1/baseline/seed_42/training_history.csv",
+    "configuration_path": "/content/drive/MyDrive/cifaker/models/Resnet50/genimage-120k-v1/baseline/seed_42/config.json"
+  },
+  "research_controls": {
+    "jpeg_augmentation": false,
+    "resolution_augmentation": false,
+    "test_images_loaded": false,
+    "test_sets_evaluated": false,
+    "dataset_modified": false,
+    "best_model_selected_on": "dev"
+  },
+  "completed_at_utc": "2026-11-25T00:20:26.586466+00:00"
+}

@@ -21,6 +21,7 @@ import {
 import { useModelsQuery, useRobustnessMutation } from "@/hooks/use-api";
 import { useAnalysisStore } from "@/stores/analysis-store";
 import { ApiClientError } from "@/services/api-client";
+import { MonochromeSelect } from "@/components/ui/MonochromeSelect";
 import { formatBytes, formatMs, formatPercent, formatSignedDeltaPp } from "@/utils/format";
 
 const JPEG_OPTIONS = [
@@ -182,33 +183,35 @@ export const RobustnessPage: React.FC = () => {
             </div>
 
             <div>
-              <label
-                htmlFor="robustness-model-select"
+              <span
+                id="robustness-model-label"
                 className="mb-1.5 block text-[12px] font-medium text-[var(--text-secondary)]"
               >
                 Model
-              </label>
-              <select
+              </span>
+              <MonochromeSelect
                 id="robustness-model-select"
+                labelId="robustness-model-label"
+                testId="robustness-model-select"
                 value={selectedModel?.model_id ?? ""}
-                onChange={(e) => {
-                  const found = modelsData?.models.find((m) => m.model_id === e.target.value);
+                onChange={(nextId) => {
+                  const found = modelsData?.models.find((m) => m.model_id === nextId);
                   if (found) setSelectedModelId(found.model_id, found.decision_threshold);
                 }}
-                className="w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface-inset)] px-3 py-2 text-[13px] text-[var(--text-primary)]"
-              >
-                {(modelsData?.models ?? []).map((m) => (
-                  <option key={m.model_id} value={m.model_id}>
-                    {m.display_name} · {m.experiment_id} · Seed {m.seed ?? "—"} (
-                    {m.availability === "available"
-                      ? "Ready"
-                      : modelsData?.demo_mode && m.demo_runnable
-                        ? "Demo"
-                        : "Not installed"}
-                    )
-                  </option>
-                ))}
-              </select>
+                options={(modelsData?.models ?? []).map((m) => {
+                  const isReady = m.availability === "available";
+                  const isDemo = !isReady && Boolean(modelsData?.demo_mode) && m.demo_runnable;
+                  return {
+                    value: m.model_id,
+                    label: m.display_name,
+                    meta: `${m.experiment_id} · Seed ${m.seed ?? "—"}${
+                      m.checkpoint_epoch !== null ? ` · Ep ${m.checkpoint_epoch}` : ""
+                    }`,
+                    badge: isReady ? "Ready" : isDemo ? "Demo" : "Not installed",
+                    available: isReady || isDemo,
+                  };
+                })}
+              />
             </div>
 
             {/* JPEG Quality Selector */}

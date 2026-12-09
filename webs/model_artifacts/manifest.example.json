@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "description": "Example Cifaker / ProofLens model registry manifest. Copy to manifest.json and fill verified local paths & SHA-256 checksums for available trained checkpoints.",
+  "description": "Template Cifaker / ProofLens model registry manifest using scalable detector/<architecture>/<experiment>/seed_<seed>/ relative paths.",
   "dataset_release": "genimage-120k-v1",
   "models": [
     {
@@ -11,8 +11,10 @@
       "experiment_id": "B00",
       "seed": 42,
       "checkpoint_epoch": 22,
-      "checkpoint_path": "resnet50/b00/seed_42/best_model.pt",
-      "checkpoint_sha256": null,
+      "checkpoint_path": "detector/resnet50/B00/seed_42/best_model.pt",
+      "checkpoint_sha256": "41253b356829447ff7b0d5eb74d6c2f4b0cd863bcd3ef7257333d7c0343368cc",
+      "config_path": "detector/resnet50/B00/seed_42/config.json",
+      "metrics_path": "detector/resnet50/B00/seed_42/metrics.json",
       "dataset_release": "genimage-120k-v1",
       "input_size": [224, 224],
       "preprocessing": {
@@ -32,7 +34,7 @@
       "output_type": "binary_logit",
       "calibrated": false,
       "default_for_architecture": true,
-      "notes": "Verified ResNet50 B00 baseline contract from notebooks/resnet-50/01_resnet50_baseline.ipynb (epoch 22/27, Dev Macro F1 0.9951). Place exported best_model.pt under CIFAKER_ARTIFACTS_ROOT."
+      "notes": "Verified ResNet50 B00 seed 42 baseline contract (epoch 22/27, Dev Macro F1 0.9951). Place best_model.pt under detector/resnet50/B00/seed_42/."
     },
     {
       "model_id": "resnet50-b00-seed123",
@@ -42,8 +44,10 @@
       "experiment_id": "B00",
       "seed": 123,
       "checkpoint_epoch": 12,
-      "checkpoint_path": "resnet50/b00/seed_123/best_model.pt",
+      "checkpoint_path": "detector/resnet50/B00/seed_123/best_model.pt",
       "checkpoint_sha256": null,
+      "config_path": "detector/resnet50/B00/seed_123/config.json",
+      "metrics_path": "detector/resnet50/B00/seed_123/metrics.json",
       "dataset_release": "genimage-120k-v1",
       "input_size": [224, 224],
       "preprocessing": {
@@ -63,7 +67,7 @@
       "output_type": "binary_logit",
       "calibrated": false,
       "default_for_architecture": false,
-      "notes": "Verified ResNet50 B00 multi-seed run from notebooks/resnet-50/03_resnet50_multiseed.ipynb (epoch 12/17, Dev Macro F1 0.9948)."
+      "notes": "Verified ResNet50 B00 multi-seed run (epoch 12/17, Dev Macro F1 0.9948)."
     },
     {
       "model_id": "resnet50-b00-seed2026",
@@ -73,8 +77,10 @@
       "experiment_id": "B00",
       "seed": 2026,
       "checkpoint_epoch": 11,
-      "checkpoint_path": "resnet50/b00/seed_2026/best_model.pt",
+      "checkpoint_path": "detector/resnet50/B00/seed_2026/best_model.pt",
       "checkpoint_sha256": null,
+      "config_path": "detector/resnet50/B00/seed_2026/config.json",
+      "metrics_path": "detector/resnet50/B00/seed_2026/metrics.json",
       "dataset_release": "genimage-120k-v1",
       "input_size": [224, 224],
       "preprocessing": {
@@ -94,7 +100,7 @@
       "output_type": "binary_logit",
       "calibrated": false,
       "default_for_architecture": false,
-      "notes": "Verified ResNet50 B00 multi-seed run from notebooks/resnet-50/03_resnet50_multiseed.ipynb (epoch 11/16, Dev Macro F1 0.9944)."
+      "notes": "Verified ResNet50 B00 multi-seed run (epoch 11/16, Dev Macro F1 0.9944)."
     },
     {
       "model_id": "mobilenetv3-large-b00-seed42",
@@ -106,6 +112,8 @@
       "checkpoint_epoch": null,
       "checkpoint_path": null,
       "checkpoint_sha256": null,
+      "config_path": null,
+      "metrics_path": null,
       "dataset_release": "genimage-120k-v1",
       "input_size": [224, 224],
       "preprocessing": {
@@ -125,7 +133,7 @@
       "output_type": "binary_logit",
       "calibrated": false,
       "default_for_architecture": true,
-      "notes": "Training checkpoint and preprocessing contract not yet verified in this repository; adapter ready for team integration."
+      "notes": "Training checkpoint and preprocessing contract not yet verified in this repository."
     },
     {
       "model_id": "densenet121-b00-seed42",
@@ -137,6 +145,8 @@
       "checkpoint_epoch": null,
       "checkpoint_path": null,
       "checkpoint_sha256": null,
+      "config_path": null,
+      "metrics_path": null,
       "dataset_release": "genimage-120k-v1",
       "input_size": [224, 224],
       "preprocessing": {
@@ -156,7 +166,7 @@
       "output_type": "binary_logit",
       "calibrated": false,
       "default_for_architecture": true,
-      "notes": "Training checkpoint and preprocessing contract not yet verified in this repository; adapter ready for team integration."
+      "notes": "Training checkpoint and preprocessing contract not yet verified in this repository."
     },
     {
       "model_id": "convnext-tiny-b00-seed42",
@@ -168,6 +178,8 @@
       "checkpoint_epoch": null,
       "checkpoint_path": null,
       "checkpoint_sha256": null,
+      "config_path": null,
+      "metrics_path": null,
       "dataset_release": "genimage-120k-v1",
       "input_size": [224, 224],
       "preprocessing": {
@@ -187,7 +199,7 @@
       "output_type": "binary_logit",
       "calibrated": false,
       "default_for_architecture": true,
-      "notes": "Training checkpoint and preprocessing contract not yet verified in this repository; adapter ready for team integration."
+      "notes": "Training checkpoint and preprocessing contract not yet verified in this repository."
     }
   ]
 }

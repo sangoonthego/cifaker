@@ -1,0 +1,93 @@
+{
+  "config_fingerprint": "3a977dcc72b5147059238b657a7870d69faced553bebc5f1d00cebad528e96de",
+  "project": "ProofLens",
+  "experiment_id": "baseline",
+  "model_name": "resnet50",
+  "seed": 42,
+  "dataset": {
+    "release_id": "genimage-120k-v1",
+    "sampling_plan_id": "plan_5f4143bb761cac8c",
+    "manifest_sha256": "cdfcf83caddb37bb98c56c644b9556b88051f3235da7c0b890f54f4f7f6327ce",
+    "source_revision": "3f4b9f921a673be09a93b335ed728cea0c6ecf33",
+    "quality_status": "ACCEPTED_WITH_LIMITATIONS",
+    "train_split": "train",
+    "dev_split": "dev",
+    "train_samples": 80000,
+    "dev_samples": 10000,
+    "label_mapping": {
+      "real": 0,
+      "fake": 1
+    }
+  },
+  "model": {
+    "architecture": "resnet50",
+    "pretrained": true,
+    "pretrained_weights": "IMAGENET1K_V2",
+    "fine_tune_backbone": true,
+    "output_logits": 1
+  },
+  "preprocessing": {
+    "image_size": 224,
+    "channels": 3,
+    "color_mode": "RGB",
+    "resize_strategy": "direct_resize",
+    "normalization": "imagenet",
+    "imagenet_mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "imagenet_std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "jpeg_augmentation": false,
+    "resolution_augmentation": false,
+    "random_augmentation": false
+  },
+  "training": {
+    "batch_size": 32,
+    "effective_batch_size": 32,
+    "gradient_accumulation_steps": 1,
+    "optimizer": "AdamW",
+    "learning_rate": 0.0001,
+    "weight_decay": 0.0001,
+    "optimizer_betas": [
+      0.9,
+      0.999
+    ],
+    "optimizer_eps": 1e-08,
+    "loss": "BCEWithLogitsLoss",
+    "scheduler": null,
+    "max_epochs": 30,
+    "early_stopping_patience": 5,
+    "early_stopping_min_delta": 0.0,
+    "use_amp": true,
+    "amp_dtype": "float16"
+  },
+  "dataloader": {
+    "num_workers": 2,
+    "train_shuffle": true,
+    "dev_shuffle": false,
+    "pin_memory": true,
+    "drop_last": false,
+    "persistent_workers": false,
+    "verify_sample_sha256_during_training": false
+  },
+  "evaluation": {
+    "selection_metric": "macro_f1",
+    "selection_mode": "max",
+    "decision_threshold": 0.5,
+    "checkpoint_tie_break": "keep_earlier_epoch",
+    "test_sets_locked": true
+  },
+  "reproducibility": {
+    "repository_commit": "d3d313cdb1b46d951ff5ddc863ae501e194a5d3a",
+    "sampling_commit": "d76c8fd6105bfef029bcb2b8dbead255bf03ff5c",
+    "cudnn_benchmark": false,
+    "deterministic_algorithms_warn_only": true,
+    "checkpoint_interval_epochs": 1,
+    "resume_granularity": "epoch"
+  }
+}

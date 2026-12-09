@@ -21,6 +21,8 @@ def _serialize_model(entry: ModelRegistryEntry, demo_mode: bool) -> ModelSummary
         seed=entry.seed,
         checkpoint_epoch=entry.checkpoint_epoch,
         checkpoint_sha256=entry.actual_sha256 or entry.expected_sha256,
+        config_path=entry.config_rel_path,
+        metrics_path=entry.metrics_rel_path,
         dataset_release=entry.dataset_release,
         input_size=list(entry.preprocessing.input_size),
         preprocessing=PreprocessInfo(**entry.preprocessing.to_dict()),
