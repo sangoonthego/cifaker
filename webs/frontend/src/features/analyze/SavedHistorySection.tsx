@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { ChevronDown, Clock, Trash2 } from "lucide-react";
 import { useDeleteAnalysisMutation, useSavedAnalysesQuery } from "@/hooks/use-api";
-import { formatPercent } from "@/utils/format";
+import { deriveSavedSummaryDisplay } from "@/utils/prediction-display";
 
 export const SavedHistorySection: React.FC = () => {
   const [expanded, setExpanded] = useState(false);
@@ -60,57 +60,69 @@ export const SavedHistorySection: React.FC = () => {
                     <th className="py-2 pr-4 font-medium">Image</th>
                     <th className="py-2 pr-4 font-medium">Workflow</th>
                     <th className="py-2 pr-4 font-medium">Model</th>
+                    <th className="py-2 pr-4 font-medium">Mode</th>
                     <th className="py-2 pr-4 font-medium">Outcome</th>
                     <th className="py-2 pr-4 font-medium">Timestamp</th>
                     <th className="py-2 text-right font-medium">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-subtle)]">
-                  {items.map((item) => (
-                    <tr key={item.analysis_id} className="text-[var(--text-body)]">
-                      <td className="py-2.5 pr-4 font-mono-tech">
-                        <span
-                          className="inline-block max-w-[200px] truncate align-bottom sm:max-w-[260px]"
-                          title={item.filename}
-                        >
-                          {item.filename}
-                        </span>{" "}
-                        <span className="text-[11.5px] text-[var(--text-muted)]">
-                          ({item.width}×{item.height} {item.image_format})
-                        </span>
-                      </td>
-                      <td className="py-2.5 pr-4 capitalize text-[var(--text-secondary)]">
-                        {item.workflow_type}
-                      </td>
-                      <td className="py-2.5 pr-4 font-mono-tech text-[12px]">
-                        {item.primary_model_id ?? "—"}
-                      </td>
-                      <td className="py-2.5 pr-4 font-mono-tech">
-                        {item.primary_label
-                          ? `${item.primary_label === "FAKE" ? "Likely AI" : "Likely real"} (${
-                              item.primary_ai_score !== null
-                                ? formatPercent(item.primary_ai_score, 1)
-                                : "—"
-                            })`
-                          : "—"}
-                      </td>
-                      <td className="py-2.5 pr-4 font-mono-tech text-[12px] text-[var(--text-muted)]">
-                        {new Date(item.created_at).toLocaleString()}
-                      </td>
-                      <td className="py-2.5 text-right">
-                        <button
-                          type="button"
-                          onClick={() => deleteMutation.mutate(item.analysis_id)}
-                          disabled={deleteMutation.isPending}
-                          aria-label={`Delete saved analysis for ${item.filename}`}
-                          className="btn-secondary-charcoal inline-flex cursor-pointer items-center gap-1 px-2.5 py-1 text-[12px]"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                          Delete
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
+                  {items.map((item) => {
+                    const outcome = deriveSavedSummaryDisplay(item);
+                    return (
+                      <tr key={item.analysis_id} className="text-[var(--text-body)]">
+                        <td className="py-2.5 pr-4 font-mono-tech">
+                          <span
+                            className="inline-block max-w-[200px] truncate align-bottom sm:max-w-[260px]"
+                            title={item.filename}
+                          >
+                            {item.filename}
+                          </span>{" "}
+                          <span className="text-[11.5px] text-[var(--text-muted)]">
+                            ({item.width}×{item.height} {item.image_format})
+                          </span>
+                        </td>
+                        <td className="py-2.5 pr-4 capitalize text-[var(--text-secondary)]">
+                          {item.workflow_type}
+                        </td>
+                        <td className="py-2.5 pr-4 font-mono-tech text-[12px]">
+                          {item.primary_model_id ?? "—"}
+                        </td>
+                        <td className="py-2.5 pr-4 font-mono-tech text-[11.5px] text-[var(--text-muted)]">
+                          {outcome ? outcome.modeLabel : "—"}
+                        </td>
+                        <td className="py-2.5 pr-4 font-mono-tech">
+                          {outcome ? (
+                            <span title={`Predicted class score: ${outcome.predictedPercentText} · AI score: ${outcome.aiPercentText}`}>
+                              <span className="text-[var(--text-primary)]">
+                                {outcome.shortLabel} ({outcome.predictedPercentText})
+                              </span>
+                              <span className="ml-1.5 text-[11px] text-[var(--text-muted)]">
+                                · AI {outcome.aiPercentText}
+                              </span>
+                            </span>
+                          ) : (
+                            "—"
+                          )}
+                        </td>
+                        <td className="py-2.5 pr-4 font-mono-tech text-[12px] text-[var(--text-muted)]">
+                          {new Date(item.created_at).toLocaleString()}
+                        </td>
+                        <td className="py-2.5 text-right">
+                          <button
+                            type="button"
+                            onClick={() => deleteMutation.mutate(item.analysis_id)}
+                            disabled={deleteMutation.isPending}
+                            aria-label={`Delete saved analysis for ${item.filename}`}
+                            className="btn-secondary-charcoal inline-flex cursor-pointer items-center gap-1 px-2.5 py-1 text-[12px]"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            Delete
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

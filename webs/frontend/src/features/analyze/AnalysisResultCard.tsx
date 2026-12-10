@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   AlertTriangle,
   BarChart2,
+  ChevronDown,
   Image as ImageIcon,
   Info,
   Loader2,
@@ -39,15 +40,17 @@ export const AnalysisResultCard: React.FC<AnalysisResultCardProps> = ({
   result,
   isStaleConfig,
 }) => {
+  const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
+
   const isRunnable = Boolean(
     selectedModel &&
       (selectedModel.availability === "available" || (demoMode && selectedModel.demo_runnable)),
   );
 
   const badgeText = result
-    ? `${result.model.architecture} · ${result.model.experiment_id}`
+    ? `${result.model.experiment_id} · s${result.model.seed ?? "—"}`
     : selectedModel
-      ? `${selectedModel.display_name} · ${selectedModel.experiment_id}`
+      ? `${selectedModel.experiment_id} · s${selectedModel.seed ?? "—"}`
       : "—";
 
   const display = result ? derivePredictionDisplay(result.prediction) : null;
@@ -170,7 +173,11 @@ export const AnalysisResultCard: React.FC<AnalysisResultCardProps> = ({
                 {result.model.checkpoint_epoch !== null ? (
                   <span>Epoch {result.model.checkpoint_epoch}</span>
                 ) : null}
-                <span>{result.prediction.calibrated ? "Calibrated" : "Uncalibrated"}</span>
+                <span data-testid="active-calibration-status">
+                  {display.calibrated
+                    ? `Calibrated (T=${display.temperature.toFixed(2)})`
+                    : "Uncalibrated (Raw · T=1.00)"}
+                </span>
               </div>
             </div>
           </div>
@@ -315,10 +322,61 @@ export const AnalysisResultCard: React.FC<AnalysisResultCardProps> = ({
             </div>
           </div>
 
+          {/* Expandable Research Diagnostics */}
+          <div className="mt-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-inset)]/70 px-3 py-2">
+            <button
+              type="button"
+              onClick={() => setDiagnosticsOpen((v) => !v)}
+              aria-expanded={diagnosticsOpen}
+              data-testid="diagnostics-toggle"
+              className="flex w-full cursor-pointer items-center justify-between text-[12px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            >
+              <span>Research diagnostics (exact API values)</span>
+              <ChevronDown
+                className={[
+                  "h-3.5 w-3.5 transition-transform duration-150",
+                  diagnosticsOpen ? "rotate-180" : "",
+                ].join(" ")}
+              />
+            </button>
+            {diagnosticsOpen ? (
+              <div
+                data-testid="diagnostics-panel"
+                className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 border-t border-[var(--border-subtle)] pt-2 font-mono-tech text-[11.5px] text-[var(--text-muted)]"
+              >
+                <span>Model ID: {result.model.id}</span>
+                <span>Mode: {display.inferenceMode} (T={display.temperature.toFixed(4)})</span>
+                <span>
+                  Raw logit:{" "}
+                  {result.prediction.raw_logit !== null
+                    ? result.prediction.raw_logit.toFixed(6)
+                    : "—"}
+                </span>
+                <span>Exact AI / Real: {result.prediction.ai_score.toFixed(6)} / {result.prediction.real_score.toFixed(6)}</span>
+                {result.prediction.raw_ai_score !== undefined &&
+                result.prediction.raw_ai_score !== null &&
+                display.calibrated ? (
+                  <span>
+                    Raw AI / Real: {result.prediction.raw_ai_score.toFixed(6)} /{" "}
+                    {(result.prediction.raw_real_score ?? 1 - result.prediction.raw_ai_score).toFixed(6)}
+                  </span>
+                ) : null}
+                <span>
+                  SHA-256: {result.model.checkpoint_sha256 ? result.model.checkpoint_sha256.slice(0, 12) : "—"}
+                </span>
+              </div>
+            ) : null}
+          </div>
+
           {/* Scientific Disclaimer Box */}
           <div className="mt-3 flex items-start gap-2.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-inset)] px-3.5 py-2.5 text-[12px] leading-relaxed text-[var(--text-muted)]">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-secondary)]" />
-            <span>{result.disclaimer}</span>
+            <span>
+              {result.disclaimer}
+              {display.isExtremeScore
+                ? " Scores above 99.9% are displayed as >99.9% to avoid implying absolute certainty; exact unrounded outputs remain in Research diagnostics."
+                : ""}
+            </span>
           </div>
         </div>
       ) : !selectedImage ? (

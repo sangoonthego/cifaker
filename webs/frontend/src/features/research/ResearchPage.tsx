@@ -37,11 +37,12 @@ export const ResearchPage: React.FC = () => {
           Research &amp; verified evidence.
         </h1>
         <p className="mt-2 max-w-[760px] text-[15px] leading-relaxed text-[var(--text-secondary)]">
-          Verified development-split provenance for ProofLens on{" "}
+          Verified Seed 42 exploratory evidence and B00 development-split provenance for ProofLens
+          on{" "}
           <code className="font-mono-tech text-[var(--text-primary)]">
             {overview?.dataset.release_id ?? "genimage-120k-v1"}
           </code>
-          . Independent Seen-Test and Unseen-Test splits remain strictly locked.
+          . Global multi-seed confirmatory test evaluation remains strictly locked.
         </p>
       </div>
 
@@ -104,6 +105,82 @@ export const ResearchPage: React.FC = () => {
                 {overview.dataset.unseen_generators.join(", ")}
               </span>
             </div>
+          </div>
+        </section>
+      ) : null}
+
+      {/* Verified Seed 42 Six-Model Exploratory Comparison */}
+      {benchmarks?.seed42_six_model_comparison &&
+      benchmarks.seed42_six_model_comparison.length > 0 ? (
+        <section className="surface-panel p-6" data-testid="six-model-benchmarks-section">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-serif-editorial text-[26px] text-[var(--text-primary)]">
+                Six-model ResNet50 exploratory benchmarks (Seed 42)
+              </h2>
+              <p className="mt-0.5 text-[13px] text-[var(--text-muted)]">
+                Macro F1 (not accuracy) at threshold 0.50 · Single-seed Seed 42 exploratory
+                evidence · External OpenSDI n = 60 (exploratory) · No universal production winner
+                declared.
+              </p>
+            </div>
+            <span className="surface-chip px-3 py-1 font-mono-tech text-[11.5px] text-[var(--text-body)]">
+              Integrated report · 37bb121f2b7f
+            </span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left text-[12.5px]">
+              <thead>
+                <tr className="border-b border-[var(--border)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  <th className="py-2 pr-3 font-medium">Model</th>
+                  <th className="py-2 pr-3 font-medium">Dev F1</th>
+                  <th className="py-2 pr-3 font-medium">Seen F1</th>
+                  <th className="py-2 pr-3 font-medium">Unseen F1</th>
+                  <th className="py-2 pr-3 font-medium">Mean Corr. Unseen</th>
+                  <th className="py-2 pr-3 font-medium">External F1 (n=60)</th>
+                  <th className="py-2 pr-3 font-medium">Raw Unseen Sat.</th>
+                  <th className="py-2 font-medium">Frozen T</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-subtle)] font-mono-tech">
+                {benchmarks.seed42_six_model_comparison.map((row) => (
+                  <tr key={row.arm} className="text-[var(--text-body)]">
+                    <td className="py-2.5 pr-3 text-[var(--text-primary)]">
+                      {row.arm}
+                      {row.arm === "B11-LS-FT" ? (
+                        <span className="ml-1.5 rounded border border-[var(--border-active)] px-1 py-0.5 text-[9.5px] uppercase">
+                          Default demo
+                        </span>
+                      ) : null}
+                    </td>
+                    <td className="py-2.5 pr-3">{row.dev_clean_macro_f1_pct.toFixed(2)}%</td>
+                    <td className="py-2.5 pr-3">{row.seen_clean_macro_f1_pct.toFixed(2)}%</td>
+                    <td className="py-2.5 pr-3">{row.unseen_clean_macro_f1_pct.toFixed(2)}%</td>
+                    <td className="py-2.5 pr-3">
+                      {row.mean_corrupted_unseen_macro_f1_pct.toFixed(2)}%
+                    </td>
+                    <td className="py-2.5 pr-3">{row.external_clean_macro_f1_pct.toFixed(2)}%</td>
+                    <td className="py-2.5 pr-3">{row.raw_unseen_saturation_pct.toFixed(2)}%</td>
+                    <td className="py-2.5">{row.frozen_temperature.toFixed(4)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="mt-4 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-3.5 text-[12px] leading-relaxed text-[var(--text-secondary)]">
+            <strong className="font-medium text-[var(--text-primary)]">
+              Why Raw mode is default for B11-LS-FT:
+            </strong>{" "}
+            Label Smoothing fine-tuning reduces raw saturation to{" "}
+            <span className="font-mono-tech text-[var(--text-primary)]">0.11%</span> (Unseen) and{" "}
+            <span className="font-mono-tech text-[var(--text-primary)]">0.00%</span> (External,
+            n=60), but applying its Dev-fitted frozen temperature (T=0.5936) sharpens logits and
+            restores saturation under shift to{" "}
+            <span className="font-mono-tech text-[var(--text-primary)]">59.63%</span> (Unseen)
+            and <span className="font-mono-tech text-[var(--text-primary)]">43.33%</span>{" "}
+            (External).
           </div>
         </section>
       ) : null}
@@ -297,7 +374,11 @@ export const ResearchPage: React.FC = () => {
                     </div>
                   </div>
                   <span className="surface-chip shrink-0 px-2.5 py-1 font-mono-tech text-[11px] text-[var(--text-secondary)]">
-                    {exp.status === "COMPLETED_DEV_EVALUATED" ? "Dev Evaluated" : "Planned"}
+                    {exp.status === "COMPLETED_SEED42_EXPLORATORY"
+                      ? "Seed 42 Evaluated"
+                      : exp.status === "COMPLETED_DEV_EVALUATED"
+                        ? "Dev Evaluated"
+                        : "Planned"}
                   </span>
                 </div>
               ))}

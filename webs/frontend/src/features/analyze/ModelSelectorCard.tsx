@@ -4,6 +4,7 @@ import {
   Box,
   ChevronDown,
   FlaskConical,
+  Gauge,
   Layers,
   Loader2,
   Play,
@@ -17,8 +18,7 @@ import { useAnalysisStore } from "@/stores/analysis-store";
 import { MonochromeSelect } from "@/components/ui/MonochromeSelect";
 import type { ModelListResponse, ModelSummary } from "@/types/api";
 
-const ARCHITECTURE_ORDER = [
-  "resnet50",
+const SECONDARY_ARCHITECTURES = [
   "mobilenetv3_large",
   "densenet121",
   "convnext_tiny",
@@ -48,9 +48,11 @@ export const ModelSelectorCard: React.FC<ModelSelectorCardProps> = ({
 }) => {
   const selectedImage = useAnalysisStore((s) => s.selectedImage);
   const selectedModelId = useAnalysisStore((s) => s.selectedModelId);
+  const inferenceMode = useAnalysisStore((s) => s.inferenceMode);
   const threshold = useAnalysisStore((s) => s.threshold);
   const thresholdIsCustom = useAnalysisStore((s) => s.thresholdIsCustom);
   const setSelectedModelId = useAnalysisStore((s) => s.setSelectedModelId);
+  const setInferenceMode = useAnalysisStore((s) => s.setInferenceMode);
   const setThreshold = useAnalysisStore((s) => s.setThreshold);
   const resetThreshold = useAnalysisStore((s) => s.resetThreshold);
 
@@ -58,22 +60,31 @@ export const ModelSelectorCard: React.FC<ModelSelectorCardProps> = ({
 
   const models = useMemo(() => modelsData?.models ?? [], [modelsData]);
   const demoMode = Boolean(modelsData?.demo_mode);
+  const defaultModelId = modelsData?.default_model_id ?? "resnet50-b11-ls-ft-seed42";
 
   const selectedModel: ModelSummary | undefined = useMemo(
-    () => models.find((m) => m.model_id === selectedModelId) ?? models[0],
-    [models, selectedModelId],
+    () =>
+      models.find((m) => m.model_id === selectedModelId) ??
+      models.find((m) => m.model_id === defaultModelId) ??
+      models[0],
+    [models, selectedModelId, defaultModelId],
   );
 
-  // Group models by the 4 canonical architectures while preserving order
-  const architectureGroups = useMemo(() => {
-    return ARCHITECTURE_ORDER.map((arch) => {
+  // All registered ResNet50 configurations (6 trained Seed 42 arms)
+  const resnetConfigs = useMemo(
+    () => models.filter((m) => m.architecture === "resnet50"),
+    [models],
+  );
+
+  // Secondary uninstalled architectures preserved transparently
+  const otherArchitectureCards = useMemo(() => {
+    return SECONDARY_ARCHITECTURES.map((arch) => {
       const variants = models.filter((m) => m.architecture === arch);
-      const preferred =
+      const rep =
         variants.find((v) => v.model_id === selectedModelId) ||
-        variants.find((v) => v.availability === "available") ||
         variants.find((v) => v.default_for_architecture) ||
         variants[0];
-      return { arch, variants, representative: preferred };
+      return { arch, representative: rep };
     }).filter((g) => g.representative !== undefined);
   }, [models, selectedModelId]);
 
@@ -87,6 +98,13 @@ export const ModelSelectorCard: React.FC<ModelSelectorCardProps> = ({
       (selectedModel.availability === "available" || (demoMode && selectedModel.demo_runnable)),
   );
 
+  const canUseCalibrated = Boolean(
+    selectedModel?.calibration_available &&
+      selectedModel.frozen_temperature !== null &&
+      selectedModel.frozen_temperature !== undefined &&
+      selectedModel.frozen_temperature > 0,
+  );
+
   const canAnalyze = Boolean(selectedImage && selectedModel && isSelectedRunnable && !isRunning);
 
   const availabilityBadge = (m: ModelSummary): string | null => {
@@ -96,29 +114,36 @@ export const ModelSelectorCard: React.FC<ModelSelectorCardProps> = ({
     return "Not installed";
   };
 
+  const isB11LsFtCalibratedWarning =
+    selectedModel?.experiment_id === "B11-LS-FT" && inferenceMode === "calibrated";
+
   return (
-    <section aria-label="Detection model configuration" className="surface-panel p-5 sm:p-6">
+    <section aria-label="Detection model configuration" className="surface-panel min-w-0 p-5 sm:p-6">
       {/* Header */}
-      <div className="mb-4 flex items-start gap-2.5">
-        <Layers className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[var(--text-secondary)]" />
-        <div>
-          <h2 className="font-sans text-[17px] font-medium leading-snug tracking-[-0.01em] text-[var(--text-primary)]">
-            Detection model
-          </h2>
-          <p className="mt-0.5 text-[13px] text-[var(--text-muted)]">
-            Choose a model architecture for image analysis.
-          </p>
+      <div className="mb-3.5 flex items-start justify-between gap-2.5">
+        <div className="flex items-start gap-2.5">
+          <Layers className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[var(--text-secondary)]" />
+          <div>
+            <h2 className="font-sans text-[17px] font-medium leading-snug tracking-[-0.01em] text-[var(--text-primary)]">
+              Detection model
+            </h2>
+            <p className="mt-0.5 text-[13px] text-[var(--text-muted)]">
+              Select a ResNet50 research configuration (Seed 42) or inspect planned architectures.
+            </p>
+          </div>
         </div>
+        {modelsData ? (
+          <span className="surface-chip shrink-0 px-2.5 py-1 font-mono-tech text-[11px] text-[var(--text-secondary)]">
+            {modelsData.available_count} ready
+          </span>
+        ) : null}
       </div>
 
-      {/* 2 x 2 Architecture Selector Grid */}
+      {/* Six-Configuration ResNet50 Grid */}
       {modelsLoading ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-busy="true">
-          {[0, 1, 2, 3].map((k) => (
-            <div
-              key={k}
-              className="surface-card h-[72px] animate-pulse opacity-60"
-            />
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2" aria-busy="true">
+          {[0, 1, 2, 3, 4, 5].map((k) => (
+            <div key={k} className="surface-card h-[66px] animate-pulse opacity-60" />
           ))}
         </div>
       ) : modelsError ? (
@@ -129,78 +154,188 @@ export const ModelSelectorCard: React.FC<ModelSelectorCardProps> = ({
           Unable to load model registry: {modelsError}
         </div>
       ) : (
-        <div
-          role="radiogroup"
-          aria-label="Detection model architecture"
-          className="grid grid-cols-1 gap-3 sm:grid-cols-2"
-        >
-          {architectureGroups.map(({ arch, representative }) => {
-            if (!representative) return null;
-            const Icon = ARCH_ICONS[arch] || Layers;
-            const isSelected = selectedModel?.architecture === arch;
-            const badge = availabilityBadge(representative);
+        <div className="space-y-3">
+          <div
+            role="radiogroup"
+            aria-label="ResNet50 research configurations"
+            className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+          >
+            {resnetConfigs.map((cfg, idx) => {
+              const isSelected = selectedModel?.model_id === cfg.model_id;
+              const badge = availabilityBadge(cfg);
+              const isDefaultModel = cfg.model_id === defaultModelId || Boolean(cfg.is_default);
 
-            return (
-              <button
-                key={arch}
-                type="button"
-                role="radio"
-                aria-checked={isSelected}
-                data-testid={`model-card-${arch}`}
-                onClick={() =>
-                  setSelectedModelId(representative.model_id, representative.decision_threshold)
-                }
-                className={[
-                  "group relative flex cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-left transition-all duration-150",
-                  isSelected ? "surface-card-selected" : "surface-card",
-                ].join(" ")}
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <Icon
-                    className={[
-                      "h-5 w-5 shrink-0 transition-colors",
-                      isSelected ? "text-[var(--text-primary)]" : "text-[var(--text-secondary)]",
-                    ].join(" ")}
-                  />
+              return (
+                <button
+                  key={cfg.model_id}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  data-testid={
+                    idx === 0 ? "model-card-resnet50" : `model-option-${cfg.model_id}`
+                  }
+                  data-model-id={cfg.model_id}
+                  onClick={() => setSelectedModelId(cfg.model_id, cfg.decision_threshold)}
+                  className={[
+                    "group relative flex cursor-pointer items-center justify-between gap-2.5 px-3.5 py-2.5 text-left transition-all duration-150",
+                    isSelected ? "surface-card-selected" : "surface-card",
+                  ].join(" ")}
+                >
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="truncate text-[14.5px] font-medium text-[var(--text-primary)]">
-                        {representative.display_name}
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-mono-tech truncate text-[13.5px] font-medium text-[var(--text-primary)]">
+                        {cfg.experiment_id}
                       </span>
+                      {isDefaultModel ? (
+                        <span className="shrink-0 rounded border border-[var(--border-active)] bg-[var(--surface-elevated)] px-1.5 py-0.5 text-[9.5px] font-medium tracking-wide text-[var(--text-primary)] uppercase">
+                          Default
+                        </span>
+                      ) : null}
                       {badge ? (
-                        <span className="shrink-0 rounded border border-[var(--border)] bg-[var(--surface-inset)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-muted)]">
+                        <span className="shrink-0 rounded border border-[var(--border)] bg-[var(--surface-inset)] px-1.5 py-0.5 text-[9.5px] font-medium text-[var(--text-muted)]">
                           {badge}
                         </span>
                       ) : null}
                     </div>
-                    <p className="mt-0.5 truncate text-[12px] text-[var(--text-muted)]">
-                      {representative.short_description}
+                    <p className="mt-0.5 truncate text-[11.5px] text-[var(--text-muted)]">
+                      {cfg.short_description}
                     </p>
                   </div>
-                </div>
 
-                {/* Accessible Radio Indicator */}
-                <span
-                  aria-hidden="true"
-                  className={[
-                    "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors",
-                    isSelected
-                      ? "border-[var(--text-primary)]"
-                      : "border-[var(--border-highlight)] group-hover:border-[var(--text-secondary)]",
-                  ].join(" ")}
-                >
-                  {isSelected ? (
-                    <span className="h-2 w-2 rounded-full bg-[var(--text-primary)]" />
-                  ) : null}
-                </span>
-              </button>
-            );
-          })}
+                  {/* Accessible Radio Indicator */}
+                  <span
+                    aria-hidden="true"
+                    className={[
+                      "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors",
+                      isSelected
+                        ? "border-[var(--text-primary)]"
+                        : "border-[var(--border-highlight)] group-hover:border-[var(--text-secondary)]",
+                    ].join(" ")}
+                  >
+                    {isSelected ? (
+                      <span className="h-2 w-2 rounded-full bg-[var(--text-primary)]" />
+                    ) : null}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Planned / Uninstalled Other Architectures Strip */}
+          {otherArchitectureCards.length > 0 ? (
+            <div className="grid grid-cols-3 gap-2">
+              {otherArchitectureCards.map(({ arch, representative }) => {
+                if (!representative) return null;
+                const Icon = ARCH_ICONS[arch] || Layers;
+                const isSelected = selectedModel?.model_id === representative.model_id;
+                const badge = availabilityBadge(representative);
+
+                return (
+                  <button
+                    key={arch}
+                    type="button"
+                    aria-pressed={isSelected}
+                    data-testid={`model-card-${arch}`}
+                    onClick={() =>
+                      setSelectedModelId(representative.model_id, representative.decision_threshold)
+                    }
+                    className={[
+                      "flex min-w-0 cursor-pointer items-center justify-between gap-1.5 rounded-[10px] border px-2.5 py-2 text-left transition-colors",
+                      isSelected
+                        ? "border-[var(--border-active)] bg-[var(--surface-elevated)] text-[var(--text-primary)]"
+                        : "border-[var(--border-subtle)] bg-[var(--surface-inset)]/70 text-[var(--text-muted)] hover:border-[var(--border-highlight)]",
+                    ].join(" ")}
+                  >
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <Icon className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate text-[11.5px] font-medium">
+                        {representative.display_name}
+                      </span>
+                    </div>
+                    {badge ? (
+                      <span className="hidden shrink-0 font-mono-tech text-[9.5px] opacity-75 xl:inline">
+                        {badge}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
         </div>
       )}
 
+      {/* Explicit Inference Mode Control (Raw default vs Frozen Dev-Fitted Calibrated) */}
+      <div className="mt-3.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 text-[12px] text-[var(--text-secondary)]">
+            <Gauge className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+            <span className="font-medium">Inference mode</span>
+          </div>
+
+          <div
+            role="radiogroup"
+            aria-label="Inference probability mode"
+            className="inline-flex rounded-[8px] border border-[var(--border)] bg-[var(--surface)] p-0.5"
+          >
+            <button
+              type="button"
+              role="radio"
+              aria-checked={inferenceMode === "raw"}
+              data-testid="inference-mode-raw"
+              onClick={() => setInferenceMode("raw")}
+              className={[
+                "cursor-pointer rounded-[6px] px-2.5 py-1 font-mono-tech text-[11.5px] transition-colors",
+                inferenceMode === "raw"
+                  ? "bg-[var(--surface-elevated)] font-medium text-[var(--text-primary)]"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]",
+              ].join(" ")}
+            >
+              Raw (T=1.0)
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={inferenceMode === "calibrated"}
+              disabled={!canUseCalibrated}
+              data-testid="inference-mode-calibrated"
+              title={
+                canUseCalibrated
+                  ? `Apply frozen Dev-fitted temperature T=${selectedModel?.frozen_temperature?.toFixed(4)}`
+                  : "Frozen temperature calibration is unavailable for this model"
+              }
+              onClick={() => setInferenceMode("calibrated")}
+              className={[
+                "rounded-[6px] px-2.5 py-1 font-mono-tech text-[11.5px] transition-colors",
+                !canUseCalibrated
+                  ? "cursor-not-allowed text-[var(--text-muted)] opacity-45"
+                  : inferenceMode === "calibrated"
+                    ? "cursor-pointer bg-[var(--surface-elevated)] font-medium text-[var(--text-primary)]"
+                    : "cursor-pointer text-[var(--text-muted)] hover:text-[var(--text-secondary)]",
+              ].join(" ")}
+            >
+              {canUseCalibrated && selectedModel?.frozen_temperature
+                ? `Calibrated (T=${selectedModel.frozen_temperature.toFixed(2)})`
+                : "Calibrated (N/A)"}
+            </button>
+          </div>
+        </div>
+
+        {isB11LsFtCalibratedWarning ? (
+          <p
+            data-testid="ls-calibrated-caution"
+            className="mt-2 border-t border-[var(--border-subtle)] pt-1.5 text-[11.5px] leading-relaxed text-[var(--text-muted)]"
+          >
+            Research note: B11-LS-FT frozen Dev temperature (T=
+            {selectedModel?.frozen_temperature?.toFixed(4)}) sharpens logits and restores
+            saturation under domain shift (Unseen 0.11% raw → 59.63% calibrated; External 0% →
+            43.33%). Raw mode is the default demonstration setting.
+          </p>
+        ) : null}
+      </div>
+
       {/* Compact Advanced Settings Row + Metadata Summary Chips */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5">
+      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2.5">
         <button
           type="button"
           onClick={() => setAdvancedOpen((v) => !v)}
@@ -224,7 +359,7 @@ export const ModelSelectorCard: React.FC<ModelSelectorCardProps> = ({
             <FlaskConical className="h-3 w-3 text-[var(--text-muted)]" />
             <span>Experiment</span>
             <strong className="font-mono-tech font-medium text-[var(--text-primary)]">
-              {selectedModel?.experiment_id ?? "B00"}
+              {selectedModel?.experiment_id ?? "—"}
             </strong>
           </span>
 
@@ -253,7 +388,7 @@ export const ModelSelectorCard: React.FC<ModelSelectorCardProps> = ({
       {advancedOpen && selectedModel ? (
         <div
           id="advanced-settings-drawer"
-          className="animate-fade-in mt-3.5 space-y-3.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-4 text-[13px]"
+          className="animate-fade-in mt-3 space-y-3.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-4 text-[13px]"
         >
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             {/* Registered Checkpoint / Seed Variant */}
@@ -281,7 +416,11 @@ export const ModelSelectorCard: React.FC<ModelSelectorCardProps> = ({
                     label: `${variant.experiment_id} · Seed ${variant.seed ?? "—"}`,
                     meta:
                       variant.checkpoint_epoch !== null
-                        ? `Epoch ${variant.checkpoint_epoch}`
+                        ? `Epoch ${variant.checkpoint_epoch}${
+                            variant.frozen_temperature
+                              ? ` · T=${variant.frozen_temperature.toFixed(2)}`
+                              : ""
+                          }`
                         : "No local checkpoint",
                     badge: isReady ? "Ready" : isDemo ? "Demo" : "Not installed",
                     available: isReady || isDemo,
@@ -310,7 +449,7 @@ export const ModelSelectorCard: React.FC<ModelSelectorCardProps> = ({
                   </button>
                 ) : (
                   <span className="text-[11.5px] text-[var(--text-muted)]">
-                    Documented B00 operating point
+                    Documented {selectedModel.experiment_id} operating point
                   </span>
                 )}
               </div>
@@ -333,18 +472,27 @@ export const ModelSelectorCard: React.FC<ModelSelectorCardProps> = ({
               </div>
               {thresholdIsCustom ? (
                 <p className="mt-1 text-[11.5px] text-[var(--text-secondary)]">
-                  User-defined operating point (differs from documented{" "}
-                  {selectedModel.decision_threshold.toFixed(2)} threshold).
+                  Applied in {inferenceMode === "calibrated" ? "calibrated" : "raw"} probability
+                  space.
                 </p>
               ) : null}
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3 text-[12px] text-[var(--text-muted)]">
+          {selectedModel.training_strategy ? (
+            <div className="border-t border-[var(--border-subtle)] pt-2.5 text-[12px] text-[var(--text-secondary)]">
+              <span className="text-[var(--text-muted)]">Strategy: </span>
+              {selectedModel.training_strategy}
+            </div>
+          ) : null}
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-2.5 text-[12px] text-[var(--text-muted)]">
             <span>
-              Calibration:{" "}
-              <strong className="font-medium text-[var(--text-secondary)]">
-                {selectedModel.calibrated ? "Calibrated" : "Uncalibrated raw sigmoid"}
+              Frozen T:{" "}
+              <strong className="font-mono-tech font-medium text-[var(--text-secondary)]">
+                {selectedModel.frozen_temperature
+                  ? selectedModel.frozen_temperature.toFixed(4)
+                  : "Unavailable"}
               </strong>
             </span>
             <span className="font-mono-tech">
