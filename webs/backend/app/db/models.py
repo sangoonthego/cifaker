@@ -92,6 +92,8 @@ class PredictionResult(Base):
     decision_threshold: Mapped[float] = mapped_column(Float, nullable=False)
     threshold_is_custom: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     calibrated: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    inference_mode: Mapped[str] = mapped_column(String(32), nullable=False, default="raw")
+    temperature: Mapped[float] = mapped_column(Float, nullable=False, default=1.0)
     device: Mapped[str] = mapped_column(String(32), nullable=False)
     input_width: Mapped[int] = mapped_column(Integer, nullable=False)
     input_height: Mapped[int] = mapped_column(Integer, nullable=False)

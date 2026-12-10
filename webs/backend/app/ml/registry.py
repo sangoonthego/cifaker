@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -60,6 +61,12 @@ class ModelRegistryEntry:
     availability: str  # "available", "not_installed", "invalid_artifact", "unavailable"
     availability_reason: str | None
     contract_verified: bool
+    training_strategy: str = ""
+    is_default: bool = False
+    calibration_available: bool = False
+    frozen_temperature: float | None = None
+    calibration_source: str | None = None
+    research_metadata: dict[str, Any] = field(default_factory=dict)
     notes: str = ""
     extra: dict[str, Any] = field(default_factory=dict)
 
@@ -75,15 +82,21 @@ class ModelRegistry:
         self._settings = settings
         self._entries: dict[str, ModelRegistryEntry] = {}
         self._manifest_source: str = "unloaded"
+        self._default_model_id: str | None = None
         self.reload()
 
     @property
     def manifest_source(self) -> str:
         return self._manifest_source
 
+    @property
+    def default_model_id(self) -> str | None:
+        return self._default_model_id
+
     def reload(self) -> None:
         """Load manifest entries and audit each artifact's availability safely."""
         self._entries.clear()
+        self._default_model_id = None
         manifest_path = self._settings.resolved_manifest_path
         fallback_path = self._settings.resolved_fallback_manifest_path
 
@@ -101,16 +114,27 @@ class ModelRegistry:
             is_example_fallback = True
 
         artifacts_root = self._settings.resolved_artifacts_root
+        manifest_default = raw.get("default_model_id")
+        if isinstance(manifest_default, str) and manifest_default.strip():
+            self._default_model_id = manifest_default.strip()
 
         for item in raw.get("models", []):
             entry = self._build_entry(item, artifacts_root, is_example_fallback)
             self._entries[entry.model_id] = entry
+            if self._default_model_id is None and entry.is_default:
+                self._default_model_id = entry.model_id
+
+        if self._default_model_id is None and self._entries:
+            # Backward-compatible fallback only when manifest specifies no default at all
+            arch_defaults = [e.model_id for e in self._entries.values() if e.default_for_architecture]
+            self._default_model_id = arch_defaults[0] if arch_defaults else next(iter(self._entries))
 
         logger.info(
-            "Model registry loaded %d entries from %s (%d available for real inference, demo_mode=%s)",
+            "Model registry loaded %d entries from %s (%d available for real inference, default=%s, demo_mode=%s)",
             len(self._entries),
             self._manifest_source,
             sum(1 for e in self._entries.values() if e.is_available_for_real_inference),
+            self._default_model_id,
             self._settings.demo_mode,
         )
 
@@ -233,6 +257,29 @@ class ModelRegistry:
         config_rel_path = _resolve_optional_metadata_rel_path(item.get("config_path"))
         metrics_rel_path = _resolve_optional_metadata_rel_path(item.get("metrics_path"))
 
+        raw_temp = item.get("frozen_temperature")
+        frozen_temp: float | None = None
+        if raw_temp is not None:
+            try:
+                parsed_temp = float(raw_temp)
+                if math.isfinite(parsed_temp) and parsed_temp > 0.0:
+                    frozen_temp = parsed_temp
+            except (TypeError, ValueError):
+                frozen_temp = None
+
+        calibration_available = bool(
+            item.get("calibration_available", frozen_temp is not None)
+            and frozen_temp is not None
+        )
+        calibration_source = (
+            str(item["calibration_source"]) if item.get("calibration_source") else None
+        )
+        research_meta = (
+            dict(item["research_metadata"])
+            if isinstance(item.get("research_metadata"), dict)
+            else {}
+        )
+
         return ModelRegistryEntry(
             model_id=model_id,
             display_name=str(item.get("display_name", adapter.display_name)),
@@ -260,8 +307,22 @@ class ModelRegistry:
             availability=availability,
             availability_reason=reason,
             contract_verified=bool(adapter.contract_verified and preprocessing.verified),
+            training_strategy=str(item.get("training_strategy", "")),
+            is_default=bool(item.get("is_default", False)),
+            calibration_available=calibration_available,
+            frozen_temperature=frozen_temp,
+            calibration_source=calibration_source,
+            research_metadata=research_meta,
             notes=str(item.get("notes", adapter.integration_notes)),
         )
+
+    def resolve_model_id(self, requested_model_id: str | None) -> str:
+        """Return requested model_id or the configured default without silently substituting B00."""
+        if requested_model_id and requested_model_id.strip():
+            return requested_model_id.strip()
+        if self._default_model_id:
+            return self._default_model_id
+        raise UnknownModelError("No default model is configured in the model registry.")
 
     def list_models(self) -> list[ModelRegistryEntry]:
         return list(self._entries.values())

@@ -50,8 +50,19 @@ class BinaryLogitOutput:
     raw_logit: float
     ai_score: float
     real_score: float
+    predicted_class_score: float
     label: str
     threshold: float
+    temperature: float = 1.0
+    raw_ai_score: float | None = None
+    raw_real_score: float | None = None
+
+
+def _stable_sigmoid(z: float) -> float:
+    if z >= 0.0:
+        return 1.0 / (1.0 + math.exp(-z))
+    exp_val = math.exp(z)
+    return exp_val / (1.0 + exp_val)
 
 
 class BaseModelAdapter(ABC):
@@ -93,8 +104,18 @@ class BaseModelAdapter(ABC):
         model.eval()
         return model
 
-    def convert_logits(self, logits: torch.Tensor, threshold: float) -> BinaryLogitOutput:
-        """Convert single-logit forward output `(1, 1)` to normalized binary scores."""
+    def convert_logits(
+        self,
+        logits: torch.Tensor,
+        threshold: float,
+        temperature: float = 1.0,
+    ) -> BinaryLogitOutput:
+        """Convert single-logit forward output `(1, 1)` to normalized binary scores.
+
+        Applies numerically stable sigmoid exactly once:
+        - Raw mode (`temperature == 1.0`): `ai_score = sigmoid(z)`
+        - Calibrated mode (`temperature > 0.0`): `ai_score = sigmoid(z / T)`
+        """
         if logits.ndim == 2 and logits.shape == (1, 1):
             raw_val = float(logits[0, 0].item())
         elif logits.ndim == 1 and logits.shape == (1,):
@@ -107,22 +128,27 @@ class BaseModelAdapter(ABC):
         if not math.isfinite(raw_val):
             raise ValueError(f"Model produced non-finite logit: {raw_val!r}")
 
-        # Numerically stable sigmoid applied exactly once
-        if raw_val >= 0:
-            ai_score = 1.0 / (1.0 + math.exp(-raw_val))
-        else:
-            exp_val = math.exp(raw_val)
-            ai_score = exp_val / (1.0 + exp_val)
+        if not math.isfinite(temperature) or temperature <= 0.0:
+            raise ValueError(f"Temperature must be finite and strictly positive, got {temperature!r}")
 
-        ai_score = min(max(ai_score, 0.0), 1.0)
+        raw_ai = min(max(_stable_sigmoid(raw_val), 0.0), 1.0)
+        raw_real = min(max(1.0 - raw_ai, 0.0), 1.0)
+
+        scaled_logit = raw_val / temperature
+        ai_score = min(max(_stable_sigmoid(scaled_logit), 0.0), 1.0)
         real_score = min(max(1.0 - ai_score, 0.0), 1.0)
         label = "FAKE" if ai_score >= threshold else "REAL"
+        predicted_class_score = ai_score if label == "FAKE" else real_score
         return BinaryLogitOutput(
             raw_logit=raw_val,
             ai_score=ai_score,
             real_score=real_score,
+            predicted_class_score=predicted_class_score,
             label=label,
             threshold=float(threshold),
+            temperature=float(temperature),
+            raw_ai_score=raw_ai,
+            raw_real_score=raw_real,
         )
 
     @staticmethod
