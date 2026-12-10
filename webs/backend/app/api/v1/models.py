@@ -23,6 +23,7 @@ def _serialize_model(entry: ModelRegistryEntry, demo_mode: bool) -> ModelSummary
         checkpoint_sha256=entry.actual_sha256 or entry.expected_sha256,
         config_path=entry.config_rel_path,
         metrics_path=entry.metrics_rel_path,
+        training_strategy=entry.training_strategy,
         dataset_release=entry.dataset_release,
         input_size=list(entry.preprocessing.input_size),
         preprocessing=PreprocessInfo(**entry.preprocessing.to_dict()),
@@ -30,11 +31,16 @@ def _serialize_model(entry: ModelRegistryEntry, demo_mode: bool) -> ModelSummary
         decision_threshold=entry.decision_threshold,
         output_type=entry.output_type,
         calibrated=entry.calibrated,
+        calibration_available=entry.calibration_available,
+        frozen_temperature=entry.frozen_temperature,
+        calibration_source=entry.calibration_source,
+        is_default=entry.is_default,
         default_for_architecture=entry.default_for_architecture,
         availability=entry.availability,
         availability_reason=entry.availability_reason,
         contract_verified=entry.contract_verified,
         demo_runnable=bool(demo_mode and not entry.is_available_for_real_inference),
+        research_metadata=entry.research_metadata,
         notes=entry.notes,
     )
 
@@ -47,6 +53,7 @@ def list_models(runtime: AppRuntimeState = Depends(get_runtime)) -> ModelListRes
     return ModelListResponse(
         demo_mode=runtime.settings.demo_mode,
         manifest_source=runtime.registry.manifest_source,
+        default_model_id=runtime.registry.default_model_id,
         total=len(serialized),
         available_count=available_count,
         models=serialized,

@@ -37,9 +37,16 @@ async def _read_upload_bounded(upload: UploadFile, max_bytes: int) -> bytes:
 @router.post("/predict", response_model=PredictResponse)
 async def predict_image(
     image: UploadFile = File(..., description="Original uploaded image file bytes"),
-    model_id: str = Form(..., description="Registered model identifier"),
+    model_id: str | None = Form(
+        default=None,
+        description="Registered model identifier; defaults to configured default research model.",
+    ),
     threshold: float | None = Form(
         default=None, description="Optional decision threshold override in [0.0, 1.0]"
+    ),
+    inference_mode: str = Form(
+        default="raw",
+        description="Inference probability mode: 'raw' (default, T=1.0) or 'calibrated' (frozen Dev temperature).",
     ),
     runtime: AppRuntimeState = Depends(get_runtime),
     db: Session = Depends(get_db),
@@ -48,7 +55,8 @@ async def predict_image(
     return await runtime.prediction_service.predict(
         raw_bytes=raw_bytes,
         filename=image.filename,
-        model_id=model_id.strip(),
+        model_id=model_id.strip() if model_id else None,
         threshold=threshold,
+        inference_mode=inference_mode,
         db=db,
     )

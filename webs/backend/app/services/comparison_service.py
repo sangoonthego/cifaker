@@ -37,6 +37,8 @@ class ComparisonService:
         filename: str | None,
         model_ids: list[str] | None,
         threshold: float | None,
+        inference_mode: str = "raw",
+        compare_raw_vs_calibrated: bool = False,
         db: Session,
     ) -> CompareResponse:
         validated = validate_and_decode_image(raw_bytes, filename, self._settings)
@@ -48,6 +50,12 @@ class ComparisonService:
             all_models = self._engine.registry.list_models()
             defaults = [m.model_id for m in all_models if m.default_for_architecture]
             target_ids = defaults or [m.model_id for m in all_models]
+
+        requested_modes = (
+            ["raw", "calibrated"]
+            if compare_raw_vs_calibrated
+            else [(inference_mode or "raw").strip().lower()]
+        )
 
         items: list[CompareModelItem] = []
         completed_execs: list[InferenceExecutionResult] = []
@@ -64,6 +72,8 @@ class ComparisonService:
                         architecture="unknown",
                         experiment_id="-",
                         seed=None,
+                        inference_mode=requested_modes[0],
+                        temperature=1.0,
                         status="failed",
                         error_code=exc.error_code,
                         error_message=exc.message,
@@ -79,6 +89,8 @@ class ComparisonService:
                         architecture=entry.architecture,
                         experiment_id=entry.experiment_id,
                         seed=entry.seed,
+                        inference_mode=requested_modes[0],
+                        temperature=1.0,
                         status="unavailable",
                         error_code="MISSING_CHECKPOINT"
                         if entry.availability == "not_installed"
@@ -89,41 +101,47 @@ class ComparisonService:
                 )
                 continue
 
-            try:
-                exe = await self._engine.predict(
-                    rgb_image=validated.rgb_image,
-                    image_sha256=validated.sha256,
-                    model_id=entry.model_id,
-                    threshold_override=threshold,
-                )
-                any_demo = any_demo or exe.is_demo
-                completed_execs.append(exe)
-                items.append(
-                    CompareModelItem(
+            for mode in requested_modes:
+                try:
+                    exe = await self._engine.predict(
+                        rgb_image=validated.rgb_image,
+                        image_sha256=validated.sha256,
                         model_id=entry.model_id,
-                        display_name=entry.display_name,
-                        architecture=entry.architecture,
-                        experiment_id=entry.experiment_id,
-                        seed=entry.seed,
-                        status="completed",
-                        is_demo=exe.is_demo,
-                        prediction=build_prediction_payload(exe),
-                        execution=build_execution_payload(exe),
+                        threshold_override=threshold,
+                        inference_mode=mode,
                     )
-                )
-            except AppError as exc:
-                items.append(
-                    CompareModelItem(
-                        model_id=entry.model_id,
-                        display_name=entry.display_name,
-                        architecture=entry.architecture,
-                        experiment_id=entry.experiment_id,
-                        seed=entry.seed,
-                        status="failed",
-                        error_code=exc.error_code,
-                        error_message=exc.message,
+                    any_demo = any_demo or exe.is_demo
+                    completed_execs.append(exe)
+                    items.append(
+                        CompareModelItem(
+                            model_id=entry.model_id,
+                            display_name=entry.display_name,
+                            architecture=entry.architecture,
+                            experiment_id=entry.experiment_id,
+                            seed=entry.seed,
+                            inference_mode=exe.inference_mode,
+                            temperature=round(exe.temperature, 6),
+                            status="completed",
+                            is_demo=exe.is_demo,
+                            prediction=build_prediction_payload(exe),
+                            execution=build_execution_payload(exe),
+                        )
                     )
-                )
+                except AppError as exc:
+                    items.append(
+                        CompareModelItem(
+                            model_id=entry.model_id,
+                            display_name=entry.display_name,
+                            architecture=entry.architecture,
+                            experiment_id=entry.experiment_id,
+                            seed=entry.seed,
+                            inference_mode=mode,
+                            temperature=1.0,
+                            status="failed",
+                            error_code=exc.error_code,
+                            error_message=exc.message,
+                        )
+                    )
 
         fake_count = sum(1 for e in completed_execs if e.label == "FAKE")
         real_count = sum(1 for e in completed_execs if e.label == "REAL")

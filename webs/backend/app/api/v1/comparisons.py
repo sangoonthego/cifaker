@@ -20,6 +20,14 @@ async def compare_models(
         description="Optional comma-separated model IDs to compare; defaults to one per architecture.",
     ),
     threshold: float | None = Form(default=None, description="Optional shared decision threshold."),
+    inference_mode: str = Form(
+        default="raw",
+        description="Inference probability mode: 'raw' (default) or 'calibrated'.",
+    ),
+    compare_raw_vs_calibrated: bool = Form(
+        default=False,
+        description="When true, evaluates both raw and frozen-calibrated modes for each selected model.",
+    ),
     runtime: AppRuntimeState = Depends(get_runtime),
     db: Session = Depends(get_db),
 ) -> CompareResponse:
@@ -30,5 +38,7 @@ async def compare_models(
         filename=image.filename,
         model_ids=parsed_ids,
         threshold=threshold,
+        inference_mode=inference_mode,
+        compare_raw_vs_calibrated=compare_raw_vs_calibrated,
         db=db,
     )

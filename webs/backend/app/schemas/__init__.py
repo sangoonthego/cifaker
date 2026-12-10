@@ -50,6 +50,7 @@ class ModelSummary(BaseModel):
     checkpoint_sha256: str | None
     config_path: str | None = None
     metrics_path: str | None = None
+    training_strategy: str = ""
     dataset_release: str
     input_size: list[int]
     preprocessing: PreprocessInfo
@@ -57,17 +58,23 @@ class ModelSummary(BaseModel):
     decision_threshold: float
     output_type: str
     calibrated: bool
+    calibration_available: bool = False
+    frozen_temperature: float | None = None
+    calibration_source: str | None = None
+    is_default: bool = False
     default_for_architecture: bool
     availability: str
     availability_reason: str | None
     contract_verified: bool
     demo_runnable: bool
+    research_metadata: dict[str, Any] = Field(default_factory=dict)
     notes: str
 
 
 class ModelListResponse(BaseModel):
     demo_mode: bool
     manifest_source: str
+    default_model_id: str | None = None
     total: int
     available_count: int
     models: list[ModelSummary]
@@ -90,9 +97,15 @@ class PredictionPayload(BaseModel):
     raw_logit: float | None
     ai_score: float
     real_score: float
+    predicted_class_score: float
     threshold: float
     threshold_is_custom: bool
     calibrated: bool
+    inference_mode: str = "raw"
+    temperature: float = 1.0
+    raw_ai_score: float | None = None
+    raw_real_score: float | None = None
+    threshold_space: str = "raw_probability"
 
 
 class ImageInfoPayload(BaseModel):
@@ -132,6 +145,8 @@ class CompareModelItem(BaseModel):
     architecture: str
     experiment_id: str
     seed: int | None
+    inference_mode: str = "raw"
+    temperature: float = 1.0
     status: str  # "completed", "unavailable", "failed"
     error_code: str | None = None
     error_message: str | None = None
@@ -208,6 +223,8 @@ class SavedPredictionItem(BaseModel):
     decision_threshold: float
     threshold_is_custom: bool
     calibrated: bool
+    inference_mode: str = "raw"
+    temperature: float = 1.0
     device: str
     input_size: list[int]
     model_load_time_ms: float
@@ -251,8 +268,14 @@ class SavedAnalysisSummary(BaseModel):
     prediction_count: int
     transformation_count: int
     primary_model_id: str | None = None
+    primary_experiment_id: str | None = None
     primary_label: str | None = None
     primary_ai_score: float | None = None
+    primary_real_score: float | None = None
+    primary_predicted_class_score: float | None = None
+    primary_inference_mode: str = "raw"
+    primary_temperature: float = 1.0
+    primary_calibrated: bool = False
 
 
 class SavedAnalysisDetail(BaseModel):
@@ -302,5 +325,8 @@ class ResearchBenchmarksResponse(BaseModel):
     resnet50_b00_dev_summary: dict[str, Any]
     m2_intervention_dev: list[dict[str, Any]]
     m2_metadata_predictability_dev: list[dict[str, Any]]
+    seed42_six_model_comparison: list[dict[str, Any]] = Field(default_factory=list)
+    seed42_calibration_transfer_external: list[dict[str, Any]] = Field(default_factory=list)
+    seed42_evidence_metadata: dict[str, Any] = Field(default_factory=dict)
     other_architectures_status: list[dict[str, Any]]
     scientific_cautions: list[str]

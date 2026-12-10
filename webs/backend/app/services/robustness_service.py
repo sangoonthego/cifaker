@@ -53,11 +53,12 @@ class RobustnessService:
         *,
         raw_bytes: bytes,
         filename: str | None,
-        model_id: str,
+        model_id: str | None,
         presets: list[str] | None,
         jpeg_quality: int | None,
         resolution_scale: float | None,
         threshold: float | None,
+        inference_mode: str = "raw",
         include_previews: bool,
         db: Session,
     ) -> RobustnessResponse:
@@ -87,6 +88,7 @@ class RobustnessService:
             image_sha256=validated.sha256,
             model_id=model_id,
             threshold_override=threshold,
+            inference_mode=inference_mode,
         )
 
         # 2. Evaluate each transformation on an isolated copy of the original image
@@ -104,6 +106,7 @@ class RobustnessService:
                 image_sha256=f"{validated.sha256}:{spec.condition_id}",
                 model_id=model_id,
                 threshold_override=threshold,
+                inference_mode=inference_mode,
             )
             score_delta = round(tr_exe.ai_score - base_exe.ai_score, 6)
             pred_changed = tr_exe.label != base_exe.label

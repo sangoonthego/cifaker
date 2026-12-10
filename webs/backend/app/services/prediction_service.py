@@ -46,9 +46,15 @@ def build_prediction_payload(exe: InferenceExecutionResult) -> PredictionPayload
         raw_logit=round(exe.raw_logit, 6) if exe.raw_logit is not None else None,
         ai_score=round(exe.ai_score, 6),
         real_score=round(exe.real_score, 6),
+        predicted_class_score=round(exe.predicted_class_score, 6),
         threshold=exe.threshold,
         threshold_is_custom=exe.threshold_is_custom,
-        calibrated=exe.entry.calibrated,
+        calibrated=exe.calibrated,
+        inference_mode=exe.inference_mode,
+        temperature=round(exe.temperature, 6),
+        raw_ai_score=round(exe.raw_ai_score, 6) if exe.raw_ai_score is not None else None,
+        raw_real_score=round(exe.raw_real_score, 6) if exe.raw_real_score is not None else None,
+        threshold_space=exe.threshold_space,
     )
 
 
@@ -87,8 +93,9 @@ class PredictionService:
         *,
         raw_bytes: bytes,
         filename: str | None,
-        model_id: str,
+        model_id: str | None,
         threshold: float | None,
+        inference_mode: str = "raw",
         db: Session,
     ) -> PredictResponse:
         validated = validate_and_decode_image(raw_bytes, filename, self._settings)
@@ -97,6 +104,7 @@ class PredictionService:
             image_sha256=validated.sha256,
             model_id=model_id,
             threshold_override=threshold,
+            inference_mode=inference_mode,
         )
 
         # Never persist opt-in demo fixture outputs as genuine research records
