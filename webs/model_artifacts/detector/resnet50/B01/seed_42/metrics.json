@@ -1,0 +1,32 @@
+{
+  "experiment_id": "B01",
+  "seed": 42,
+  "selected_epoch": 12,
+  "dev_metrics": {
+    "loss": 0.018891786190948914,
+    "accuracy": 0.9933,
+    "precision_fake": 0.9922171223308721,
+    "recall_fake": 0.9944,
+    "f1_fake": 0.9933073619019079,
+    "macro_f1": 0.9932999918929902,
+    "balanced_accuracy": 0.9933,
+    "auroc": 0.99972492,
+    "average_precision": 0.9997521623110468,
+    "specificity": 0.9922,
+    "false_positive_rate": 0.0078,
+    "false_negative_rate": 0.0056,
+    "tn": 4961,
+    "fp": 39,
+    "fn": 28,
+    "tp": 4972,
+    "num_samples": 10000,
+    "threshold": 0.5,
+    "epoch": 12,
+    "phase": "dev",
+    "duration_seconds": 114.27584013599699,
+    "images_per_second": 87.50756054909975,
+    "optimizer_steps": 0,
+    "amp_skipped_steps": 0,
+    "peak_gpu_memory_gib": 0.565068244934082
+  }
+}

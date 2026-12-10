@@ -1,0 +1,20 @@
+{
+  "experiment_id": "B01",
+  "seed": 42,
+  "config_fingerprint": "b5500d2676a5df64596916689340f8bc41279f8b0d35094030d0e81127ecb430",
+  "artifacts": {
+    "config.json": "2b1282f085c2729b986204dfda14b10ad67ed337cb1a4a147f6862a269d4ee93",
+    "environment.json": "be311275c6db8d786b25d2cc50bb32eecf9e9d5ec9544c8b58e7bfd965495712",
+    "dataset_report.json": "975ebc65125fd7640f71f35f27936df19d1bb27580f611b098b73294cb33ab83",
+    "training_status.json": "5426c9f13db50ebec1f7e756beccc7f0f1948ef6421ba93e037c914e4513e9a3",
+    "training_history.csv": "e25212b6a1555e14958227daf4274281e14c9de7cf9bc6f34452f8fbf6627ad1",
+    "training_summary.json": "431b17f134e43638ebc15db052415d37f467dc79c9b86d5f8536725c1832e832",
+    "best_model.pt": "feef74023958c3f9dba3474fea266846ebdb22751c933d58600d8851ad257eb0",
+    "last_checkpoint.pt": "4bef0f1d53ae6404fb519877ca5718f70fdde6671511849b2c194583266c4e07",
+    "metrics.json": "083dde43d5281a749845738c57cdd06609abd4d463d663a45d6441f784136ab2",
+    "dev_predictions.parquet": "1ab5e6f2c0900dade39a67d811505668b9b3a38029b73ba6ab507269a8f6e27f",
+    "dev_group_metrics.csv": "c67517e032e138260eb5d75e14f1b05e117e48da1114ff1740ce96ebdde0b151",
+    "metric_reproduction.csv": "b7b1cf8f49962fd581904116da4b3f2e20b66dda68507a1674c0d997939afc5a",
+    "checkpoint_receipt.json": "844ac5574fe4a40fbc1d96cd60a50d584df099b7038356bfd10824ada265e9c4"
+  }
+}

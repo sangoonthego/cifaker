@@ -8,9 +8,9 @@ Trained model binaries (`*.pt`, `*.pth`, `*.ckpt`, `*.safetensors`, `*.onnx`, `*
 webs/model_artifacts/
 ├── detector/
 │   └── <architecture>/          # resnet50, mobilenetv3-large, densenet121, convnext-tiny
-│       └── <experiment_id>/     # B00, B10, B01, B11
+│       └── <experiment_id>/     # B00, B10, B01, B11, B11-FT, B11-LS-FT
 │           └── seed_<seed>/     # seed_42, seed_123, seed_2026
-│               ├── best_model.pt
+│               ├── best_model.pt (or <experiment_id>.pt)
 │               ├── config.json
 │               ├── metrics.json
 │               ├── checkpoint_receipt.json
@@ -19,6 +19,10 @@ webs/model_artifacts/
 ├── manifest.example.json
 └── README.md
 ```
+
+## Registered Seed 42 ResNet50 Models
+
+Default demonstration model: `resnet50-b11-ls-ft-seed42` (Raw mode `T=1.0`, threshold `0.50`, CPU FP32). All six configurations (`B00`, `B10`, `B01`, `B11`, `B11-FT`, `B11-LS-FT`) also carry verified Dev-fitted frozen temperatures from `seed42_evaluation_freeze.json` for optional calibrated inference.
 
 ## Validating Registered Artifacts
 

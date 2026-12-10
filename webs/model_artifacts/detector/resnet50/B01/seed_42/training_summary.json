@@ -1,0 +1,11 @@
+{
+  "experiment_id": "B01",
+  "seed": 42,
+  "completed_epochs": 17,
+  "best_epoch": 12,
+  "best_dev_macro_f1": 0.9932999918929902,
+  "stop_reason": "EARLY_STOPPING",
+  "total_epoch_compute_seconds": 14673.682529247004,
+  "current_session_seconds": 15419.385714158,
+  "test_payloads_accessed": false
+}
