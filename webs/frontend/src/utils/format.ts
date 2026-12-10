@@ -49,6 +49,22 @@ export function formatPercent(score: number, digits = 1): string {
   return `${(score * 100).toFixed(digits)}%`;
 }
 
+/**
+ * Presentation-only score formatter preventing false visual certainty (`100.0%`).
+ * Preserves exact API values untouched; displays `>99.9%` for scores > 0.999 and
+ * `<0.1%` for strictly positive scores < 0.001.
+ */
+export function formatDisplayPercent(score: number, digits = 1): string {
+  const clamped = Math.min(1, Math.max(0, score));
+  if (clamped > 0.999) {
+    return ">99.9%";
+  }
+  if (clamped > 0 && clamped < 0.001) {
+    return "<0.1%";
+  }
+  return formatPercent(clamped, digits);
+}
+
 export function formatSignedDeltaPp(deltaScore: number, digits = 1): string {
   const pp = deltaScore * 100;
   const sign = pp > 0 ? "+" : "";

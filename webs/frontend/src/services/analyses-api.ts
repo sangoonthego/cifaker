@@ -2,6 +2,7 @@ import { apiRequest } from "@/services/api-client";
 import type {
   CompareResponse,
   DeleteAnalysisResponse,
+  InferenceMode,
   PredictResponse,
   RobustnessResponse,
   SavedAnalysisListResponse,
@@ -11,6 +12,7 @@ export interface PredictRequestParams {
   file: File;
   modelId: string;
   threshold?: number | null;
+  inferenceMode?: InferenceMode;
   signal?: AbortSignal;
 }
 
@@ -18,12 +20,14 @@ export function runPrediction({
   file,
   modelId,
   threshold,
+  inferenceMode = "raw",
   signal,
 }: PredictRequestParams): Promise<PredictResponse> {
   const form = new FormData();
   // Send exact original uploaded File bytes unmodified (never re-encoded via canvas!)
   form.append("image", file, file.name);
   form.append("model_id", modelId);
+  form.append("inference_mode", inferenceMode);
   if (threshold !== undefined && threshold !== null) {
     form.append("threshold", String(threshold));
   }
@@ -38,6 +42,8 @@ export interface CompareRequestParams {
   file: File;
   modelIds?: string[];
   threshold?: number | null;
+  inferenceMode?: InferenceMode;
+  compareRawVsCalibrated?: boolean;
   signal?: AbortSignal;
 }
 
@@ -45,6 +51,8 @@ export function runComparison({
   file,
   modelIds,
   threshold,
+  inferenceMode = "raw",
+  compareRawVsCalibrated = false,
   signal,
 }: CompareRequestParams): Promise<CompareResponse> {
   const form = new FormData();
@@ -54,6 +62,10 @@ export function runComparison({
   }
   if (threshold !== undefined && threshold !== null) {
     form.append("threshold", String(threshold));
+  }
+  form.append("inference_mode", inferenceMode);
+  if (compareRawVsCalibrated) {
+    form.append("compare_raw_vs_calibrated", "true");
   }
   return apiRequest<CompareResponse>("/api/v1/compare", {
     method: "POST",
@@ -69,6 +81,7 @@ export interface RobustnessRequestParams {
   jpegQuality?: number | null;
   resolutionScale?: number | null;
   threshold?: number | null;
+  inferenceMode?: InferenceMode;
   includePreviews?: boolean;
   signal?: AbortSignal;
 }
@@ -80,12 +93,14 @@ export function runRobustness({
   jpegQuality,
   resolutionScale,
   threshold,
+  inferenceMode = "raw",
   includePreviews = true,
   signal,
 }: RobustnessRequestParams): Promise<RobustnessResponse> {
   const form = new FormData();
   form.append("image", file, file.name);
   form.append("model_id", modelId);
+  form.append("inference_mode", inferenceMode);
   if (presets && presets.length > 0) {
     form.append("presets", presets.join(","));
   }

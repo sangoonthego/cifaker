@@ -1,22 +1,28 @@
 import { create } from "zustand";
 import type {
   CompareResponse,
+  InferenceMode,
   PredictResponse,
   RobustnessResponse,
   SelectedImageAsset,
 } from "@/types/api";
+
+export const DEFAULT_RESEARCH_MODEL_ID = "resnet50-b11-ls-ft-seed42";
 
 export interface PredictionSnapshot {
   result: PredictResponse;
   imageSelectionKey: string;
   modelId: string;
   threshold: number;
+  inferenceMode: InferenceMode;
 }
 
 export interface ComparisonSnapshot {
   result: CompareResponse;
   imageSelectionKey: string;
   threshold: number;
+  inferenceMode: InferenceMode;
+  compareRawVsCalibrated: boolean;
 }
 
 export interface RobustnessSnapshot {
@@ -30,6 +36,7 @@ interface AnalysisSessionState {
   /** Active original image preserved across Analyze, Compare, and Robustness (never written to localStorage). */
   selectedImage: SelectedImageAsset | null;
   selectedModelId: string;
+  inferenceMode: InferenceMode;
   threshold: number;
   thresholdIsCustom: boolean;
   theme: "dark" | "light";
@@ -41,6 +48,7 @@ interface AnalysisSessionState {
 
   setSelectedImage: (asset: SelectedImageAsset | null) => void;
   setSelectedModelId: (modelId: string, defaultThreshold?: number) => void;
+  setInferenceMode: (mode: InferenceMode) => void;
   setThreshold: (threshold: number, defaultThreshold?: number) => void;
   resetThreshold: (defaultThreshold: number) => void;
   setLastPrediction: (snapshot: PredictionSnapshot | null) => void;
@@ -52,7 +60,8 @@ interface AnalysisSessionState {
 
 export const useAnalysisStore = create<AnalysisSessionState>((set, get) => ({
   selectedImage: null,
-  selectedModelId: "resnet50-b00-seed42",
+  selectedModelId: DEFAULT_RESEARCH_MODEL_ID,
+  inferenceMode: "raw",
   threshold: 0.5,
   thresholdIsCustom: false,
   theme: "dark",
@@ -78,6 +87,8 @@ export const useAnalysisStore = create<AnalysisSessionState>((set, get) => ({
       set({ selectedModelId: modelId });
     }
   },
+
+  setInferenceMode: (mode) => set({ inferenceMode: mode }),
 
   setThreshold: (threshold, defaultThreshold = 0.5) => {
     const clamped = Math.min(1, Math.max(0, Number(threshold.toFixed(2))));

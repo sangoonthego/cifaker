@@ -40,6 +40,9 @@ export interface ModelSummary {
   seed: number | null;
   checkpoint_epoch: number | null;
   checkpoint_sha256: string | null;
+  config_path?: string | null;
+  metrics_path?: string | null;
+  training_strategy?: string;
   dataset_release: string;
   input_size: [number, number];
   preprocessing: PreprocessInfo;
@@ -47,17 +50,23 @@ export interface ModelSummary {
   decision_threshold: number;
   output_type: string;
   calibrated: boolean;
+  calibration_available?: boolean;
+  frozen_temperature?: number | null;
+  calibration_source?: string | null;
+  is_default?: boolean;
   default_for_architecture: boolean;
   availability: ModelAvailability;
   availability_reason: string | null;
   contract_verified: boolean;
   demo_runnable: boolean;
+  research_metadata?: Record<string, unknown>;
   notes: string;
 }
 
 export interface ModelListResponse {
   demo_mode: boolean;
   manifest_source: string;
+  default_model_id?: string | null;
   total: number;
   available_count: number;
   models: ModelSummary[];
@@ -74,15 +83,23 @@ export interface ModelIdentityPayload {
   dataset_release: string;
 }
 
+export type InferenceMode = "raw" | "calibrated";
+
 export interface PredictionPayload {
   label: "REAL" | "FAKE";
   display_label: string;
   raw_logit: number | null;
   ai_score: number;
   real_score: number;
+  predicted_class_score?: number;
   threshold: number;
   threshold_is_custom: boolean;
   calibrated: boolean;
+  inference_mode?: InferenceMode;
+  temperature?: number;
+  raw_ai_score?: number | null;
+  raw_real_score?: number | null;
+  threshold_space?: string;
 }
 
 export interface ImageInfoPayload {
@@ -122,6 +139,8 @@ export interface CompareModelItem {
   architecture: string;
   experiment_id: string;
   seed: number | null;
+  inference_mode?: InferenceMode;
+  temperature?: number;
   status: "completed" | "unavailable" | "failed";
   error_code: string | null;
   error_message: string | null;
@@ -196,8 +215,14 @@ export interface SavedAnalysisSummary {
   prediction_count: number;
   transformation_count: number;
   primary_model_id: string | null;
+  primary_experiment_id?: string | null;
   primary_label: string | null;
   primary_ai_score: number | null;
+  primary_real_score?: number | null;
+  primary_predicted_class_score?: number | null;
+  primary_inference_mode?: InferenceMode;
+  primary_temperature?: number;
+  primary_calibrated?: boolean;
 }
 
 export interface SavedAnalysisListResponse {
@@ -304,6 +329,35 @@ export interface ResearchBenchmarksResponse {
     macro_f1: number;
     note: string;
   }>;
+  seed42_six_model_comparison?: Array<{
+    model_id: string;
+    arm: string;
+    checkpoint_epoch: number;
+    checkpoint_sha256: string;
+    frozen_temperature: number;
+    dev_clean_macro_f1_pct: number;
+    seen_clean_macro_f1_pct: number;
+    unseen_clean_macro_f1_pct: number;
+    mean_corrupted_unseen_macro_f1_pct: number;
+    worst_corrupted_unseen_macro_f1_pct: number;
+    external_clean_macro_f1_pct: number;
+    raw_unseen_saturation_pct: number;
+    calibrated_unseen_saturation_pct?: number;
+    raw_external_saturation_pct: number;
+    calibrated_external_saturation_pct: number;
+  }>;
+  seed42_calibration_transfer_external?: Array<{
+    arm: string;
+    raw_saturation_pct: number;
+    calibrated_saturation_pct: number;
+    raw_ece_pp: number;
+    calibrated_ece_pp: number;
+    raw_nll: number;
+    calibrated_nll: number;
+    raw_high_conf_errors_999: number;
+    calibrated_high_conf_errors_999: number;
+  }>;
+  seed42_evidence_metadata?: Record<string, unknown>;
   other_architectures_status: Array<{
     architecture: string;
     dev_metrics: unknown;
