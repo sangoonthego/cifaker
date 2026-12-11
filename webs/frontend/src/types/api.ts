@@ -358,6 +358,42 @@ export interface ResearchBenchmarksResponse {
     calibrated_high_conf_errors_999: number;
   }>;
   seed42_evidence_metadata?: Record<string, unknown>;
+  scratch_b00_benchmark?: {
+    model_id: string;
+    experiment_id: string;
+    architecture: string;
+    initialization: string;
+    training_strategy: string;
+    seed: number;
+    completed_epochs: number;
+    selected_epoch: number;
+    parameters: number;
+    classifier_head: string;
+    decision_threshold: number;
+    calibrated: boolean;
+    checkpoint_sha256: string;
+    manifest_sha256: string;
+    dataset_release: string;
+    evidence_scope: string;
+    splits: Array<{
+      split_key: string;
+      split_label: string;
+      num_samples: number;
+      accuracy: number;
+      macro_f1: number;
+      auroc: number;
+      recall_fake: number;
+      precision_fake: number;
+      ece: number;
+      loss: number;
+    }>;
+    generalization_gaps_pp: {
+      dev_to_seen_pp: number;
+      dev_to_unseen_pp: number;
+      seen_to_unseen_pp: number;
+    };
+    provenance: string;
+  } | null;
   other_architectures_status: Array<{
     architecture: string;
     dev_metrics: unknown;

@@ -29,9 +29,9 @@ export const ComparePage: React.FC = () => {
     const all = modelsData?.models ?? [];
     const available = all.filter((m) => m.availability === "available");
     if (available.length >= 2) {
-      // Default to B11-LS-FT + B00 baseline for fast side-by-side comparison; user can toggle all 6
+      // Default to SCRATCH_B00 + B00 baseline for fast side-by-side comparison; user can toggle all installed models
       const pair = available.filter(
-        (m) => m.model_id === "resnet50-b11-ls-ft-seed42" || m.model_id === "resnet50-b00-seed42",
+        (m) => m.model_id === "resnet50-scratch-b00-seed42" || m.model_id === "resnet50-b00-seed42",
       );
       return pair.length >= 2 ? pair : available.slice(0, 2);
     }
@@ -194,16 +194,16 @@ export const ComparePage: React.FC = () => {
                       }
                       className="surface-chip cursor-pointer px-2 py-0.5 font-mono-tech text-[10.5px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     >
-                      All 6
+                      All {modelsData?.available_count}
                     </button>
                     <button
                       type="button"
                       onClick={() =>
-                        setSelectedIds(["resnet50-b11-ls-ft-seed42", "resnet50-b00-seed42"])
+                        setSelectedIds(["resnet50-scratch-b00-seed42", "resnet50-b00-seed42"])
                       }
                       className="surface-chip cursor-pointer px-2 py-0.5 font-mono-tech text-[10.5px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     >
-                      LS-FT vs B00
+                      Scratch vs B00
                     </button>
                   </div>
                 ) : null}

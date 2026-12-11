@@ -48,9 +48,13 @@ export const AnalysisResultCard: React.FC<AnalysisResultCardProps> = ({
   );
 
   const badgeText = result
-    ? `${result.model.experiment_id} · s${result.model.seed ?? "—"}`
+    ? result.model.architecture.includes(result.model.experiment_id)
+      ? result.model.architecture
+      : `${result.model.architecture} · ${result.model.experiment_id}`
     : selectedModel
-      ? `${selectedModel.experiment_id} · s${selectedModel.seed ?? "—"}`
+      ? selectedModel.display_name.includes(selectedModel.experiment_id)
+        ? selectedModel.display_name
+        : `${selectedModel.display_name} · ${selectedModel.experiment_id}`
       : "—";
 
   const display = result ? derivePredictionDisplay(result.prediction) : null;
@@ -169,6 +173,9 @@ export const AnalysisResultCard: React.FC<AnalysisResultCardProps> = ({
               </div>
               <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-tech text-[11.5px] text-[var(--text-muted)]">
                 <span>Internal: {result.prediction.label}</span>
+                {result.model.experiment_id === "SCRATCH_B00" ? (
+                  <span data-testid="training-origin-badge">Training: From Scratch</span>
+                ) : null}
                 {result.model.seed !== null ? <span>Seed {result.model.seed}</span> : null}
                 {result.model.checkpoint_epoch !== null ? (
                   <span>Epoch {result.model.checkpoint_epoch}</span>

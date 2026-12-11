@@ -7,7 +7,7 @@ import type {
   SelectedImageAsset,
 } from "@/types/api";
 
-export const DEFAULT_RESEARCH_MODEL_ID = "resnet50-b11-ls-ft-seed42";
+export const DEFAULT_RESEARCH_MODEL_ID = "resnet50-scratch-b00-seed42";
 
 export interface PredictionSnapshot {
   result: PredictResponse;

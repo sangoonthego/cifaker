@@ -6,7 +6,7 @@ import { MemoryRouter } from "react-router-dom";
 import { AnalyzePage } from "@/features/analyze/AnalyzePage";
 import { SavedHistorySection } from "@/features/analyze/SavedHistorySection";
 import { ComparePage } from "@/features/compare/ComparePage";
-import { useAnalysisStore } from "@/stores/analysis-store";
+import { DEFAULT_RESEARCH_MODEL_ID, useAnalysisStore } from "@/stores/analysis-store";
 import { derivePredictionDisplay, deriveSavedSummaryDisplay } from "@/utils/prediction-display";
 import type { ModelListResponse, PredictResponse, SavedAnalysisListResponse } from "@/types/api";
 
@@ -475,6 +475,152 @@ describe("Multi-model selection, raw/calibrated mode, extreme-score display, Com
 
     // Ensure SavedHistorySection renders cleanly standalone too
     expect(SavedHistorySection).toBeDefined();
+    vi.unstubAllGlobals();
+  });
+
+  it("defaults store to SCRATCH_B00, disables calibrated mode when unavailable, and shows From Scratch identity", async () => {
+    expect(DEFAULT_RESEARCH_MODEL_ID).toBe("resnet50-scratch-b00-seed42");
+    const user = userEvent.setup();
+    const scratchList: ModelListResponse = {
+      ...SIX_MODEL_RESPONSE,
+      default_model_id: "resnet50-scratch-b00-seed42",
+      total: SIX_MODEL_RESPONSE.total + 1,
+      available_count: SIX_MODEL_RESPONSE.available_count + 1,
+      models: [
+        {
+          model_id: "resnet50-scratch-b00-seed42",
+          display_name: "ResNet50 · SCRATCH_B00",
+          architecture: "resnet50",
+          short_description: "Trained from scratch (default)",
+          experiment_id: "SCRATCH_B00",
+          seed: 42,
+          checkpoint_epoch: 11,
+          checkpoint_sha256: "50359944ec03c84313627cfe0e114f5b7ac7e502826c8b7354c85ea9463d2e90",
+          training_strategy: "From Scratch (random initialization, weights=None, epoch 11/16)",
+          dataset_release: "genimage-120k-v1",
+          input_size: [224, 224],
+          preprocessing: SIX_MODEL_RESPONSE.models[0].preprocessing,
+          label_mapping: { "0": "REAL", "1": "FAKE" },
+          decision_threshold: 0.5,
+          output_type: "binary_logit",
+          calibrated: false,
+          calibration_available: false,
+          frozen_temperature: null,
+          is_default: true,
+          default_for_architecture: true,
+          availability: "available",
+          availability_reason: null,
+          contract_verified: true,
+          demo_runnable: false,
+          notes: "Trained from scratch",
+        },
+        ...SIX_MODEL_RESPONSE.models.map((m) => ({
+          ...m,
+          is_default: false,
+          default_for_architecture: m.architecture !== "resnet50" ? m.default_for_architecture : false,
+        })),
+      ],
+    };
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes("/api/v1/models")) {
+          return new Response(JSON.stringify(scratchList), { status: 200 });
+        }
+        if (url.includes("/api/v1/analyses")) {
+          return new Response(JSON.stringify({ total: 0, limit: 12, offset: 0, items: [] }), {
+            status: 200,
+          });
+        }
+        if (url.includes("/api/v1/predict")) {
+          const body: PredictResponse = {
+            analysis_id: "scratch-1",
+            persisted: true,
+            status: "completed",
+            is_demo: false,
+            model: {
+              id: "resnet50-scratch-b00-seed42",
+              architecture: "ResNet50",
+              architecture_key: "resnet50",
+              experiment_id: "SCRATCH_B00",
+              seed: 42,
+              checkpoint_epoch: 11,
+              checkpoint_sha256: "50359944ec03c843",
+              dataset_release: "genimage-120k-v1",
+            },
+            prediction: {
+              label: "FAKE",
+              display_label: "Likely AI-generated",
+              raw_logit: 1.85,
+              ai_score: 0.864127,
+              real_score: 0.135873,
+              predicted_class_score: 0.864127,
+              threshold: 0.5,
+              threshold_is_custom: false,
+              calibrated: false,
+              inference_mode: "raw",
+              temperature: 1.0,
+              raw_ai_score: 0.864127,
+              raw_real_score: 0.135873,
+            },
+            image: {
+              filename: "probe.jpg",
+              format: "JPEG",
+              width: 224,
+              height: 224,
+              size_bytes: 1024,
+              sha256: "abc",
+            },
+            execution: {
+              device: "cpu",
+              input_size: [224, 224],
+              model_load_time_ms: 0,
+              preprocess_time_ms: 2,
+              inference_time_ms: 90,
+              total_time_ms: 92,
+              cache_hit: true,
+            },
+            disclaimer: "Model score only.",
+          };
+          return new Response(JSON.stringify(body), { status: 200 });
+        }
+        return new Response("{}", { status: 404 });
+      }),
+    );
+
+    const file = new File([new Uint8Array([1, 2, 3])], "probe.jpg", { type: "image/jpeg" });
+    useAnalysisStore.setState({
+      selectedModelId: DEFAULT_RESEARCH_MODEL_ID,
+      inferenceMode: "raw",
+      selectedImage: {
+        file,
+        previewUrl: "blob:test-scratch",
+        filename: "probe.jpg",
+        sizeBytes: 3,
+        width: 224,
+        height: 224,
+        formatLabel: "JPEG",
+        sourceKind: "upload",
+        selectionKey: "k-scratch",
+      },
+      lastPrediction: null,
+    });
+
+    wrap(<AnalyzePage />);
+    const defaultCard = await screen.findByTestId("model-card-resnet50");
+    expect(defaultCard).toHaveAttribute("data-model-id", "resnet50-scratch-b00-seed42");
+    expect(defaultCard).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByTestId("inference-mode-calibrated")).toBeDisabled();
+
+    await user.click(screen.getByTestId("analyze-image-button"));
+    await waitFor(() => {
+      expect(screen.getByTestId("prediction-outcome")).toBeInTheDocument();
+    });
+    expect(screen.getByTestId("training-origin-badge")).toHaveTextContent("Training: From Scratch");
+    expect(screen.getByTestId("primary-score-value")).toHaveTextContent("86.4%");
+    expect(screen.getByTestId("classification-label")).toHaveTextContent("Likely AI-generated");
     vi.unstubAllGlobals();
   });
 });

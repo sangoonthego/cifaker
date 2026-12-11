@@ -109,14 +109,87 @@ export const ResearchPage: React.FC = () => {
         </section>
       ) : null}
 
-      {/* Verified Seed 42 Six-Model Exploratory Comparison */}
+      {/* Verified SCRATCH_B00 Trained-from-Scratch Benchmarks (Active Default ResNet50) */}
+      {benchmarks?.scratch_b00_benchmark ? (
+        <section className="surface-panel p-6" data-testid="scratch-b00-benchmarks-section">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-serif-editorial text-[26px] text-[var(--text-primary)]">
+                ResNet50 SCRATCH_B00 benchmarks (Trained from Scratch)
+              </h2>
+              <p className="mt-0.5 text-[13px] text-[var(--text-muted)]">
+                {benchmarks.scratch_b00_benchmark.initialization} · Seed{" "}
+                {benchmarks.scratch_b00_benchmark.seed} · Best Epoch{" "}
+                {benchmarks.scratch_b00_benchmark.selected_epoch} /{" "}
+                {benchmarks.scratch_b00_benchmark.completed_epochs} ·{" "}
+                {benchmarks.scratch_b00_benchmark.parameters.toLocaleString()} params · Threshold{" "}
+                {benchmarks.scratch_b00_benchmark.decision_threshold.toFixed(2)} (raw uncalibrated)
+              </p>
+            </div>
+            <span className="surface-chip px-3 py-1 font-mono-tech text-[11.5px] text-[var(--text-primary)]">
+              Active default · SHA-256{" "}
+              {benchmarks.scratch_b00_benchmark.checkpoint_sha256.slice(0, 12)}
+            </span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left text-[12.5px]">
+              <thead>
+                <tr className="border-b border-[var(--border)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  <th className="py-2 pr-3 font-medium">Split</th>
+                  <th className="py-2 pr-3 font-medium">Samples</th>
+                  <th className="py-2 pr-3 font-medium">Accuracy</th>
+                  <th className="py-2 pr-3 font-medium">Macro F1</th>
+                  <th className="py-2 pr-3 font-medium">AUROC</th>
+                  <th className="py-2 pr-3 font-medium">FAKE Recall</th>
+                  <th className="py-2 font-medium">ECE</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-subtle)] font-mono-tech">
+                {benchmarks.scratch_b00_benchmark.splits.map((row) => (
+                  <tr key={row.split_key} className="text-[var(--text-body)]">
+                    <td className="py-2.5 pr-3 text-[var(--text-primary)]">{row.split_label}</td>
+                    <td className="py-2.5 pr-3">{row.num_samples.toLocaleString()}</td>
+                    <td className="py-2.5 pr-3">{(row.accuracy * 100).toFixed(4)}%</td>
+                    <td className="py-2.5 pr-3 text-[var(--text-primary)]">
+                      {(row.macro_f1 * 100).toFixed(4)}%
+                    </td>
+                    <td className="py-2.5 pr-3">{row.auroc.toFixed(6)}</td>
+                    <td className="py-2.5 pr-3">{(row.recall_fake * 100).toFixed(4)}%</td>
+                    <td className="py-2.5">{(row.ece * 100).toFixed(4)}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="mt-4 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-3.5 text-[12px] leading-relaxed text-[var(--text-secondary)]">
+            <strong className="font-medium text-[var(--text-primary)]">
+              Benchmark vs. single-image score:
+            </strong>{" "}
+            Values above are aggregate Seed 42 dataset benchmarks for{" "}
+            <span className="font-mono-tech text-[var(--text-primary)]">SCRATCH_B00</span>{" "}
+            (Dev→Unseen Macro F1 gap{" "}
+            <span className="font-mono-tech text-[var(--text-primary)]">
+              −{benchmarks.scratch_b00_benchmark.generalization_gaps_pp.dev_to_unseen_pp.toFixed(2)}{" "}
+              pp
+            </span>
+            , Unseen FAKE recall{" "}
+            <span className="font-mono-tech text-[var(--text-primary)]">48.61%</span>). Individual
+            uploaded image predictions are raw sigmoid model scores, not guarantees of image
+            authenticity.
+          </div>
+        </section>
+      ) : null}
+
+      {/* Verified Seed 42 Six-Model Exploratory Comparison (Historical Pretrained Track) */}
       {benchmarks?.seed42_six_model_comparison &&
       benchmarks.seed42_six_model_comparison.length > 0 ? (
         <section className="surface-panel p-6" data-testid="six-model-benchmarks-section">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="font-serif-editorial text-[26px] text-[var(--text-primary)]">
-                Six-model ResNet50 exploratory benchmarks (Seed 42)
+                Historical pretrained ResNet50 benchmarks (Seed 42)
               </h2>
               <p className="mt-0.5 text-[13px] text-[var(--text-muted)]">
                 Macro F1 (not accuracy) at threshold 0.50 · Single-seed Seed 42 exploratory
@@ -149,8 +222,8 @@ export const ResearchPage: React.FC = () => {
                     <td className="py-2.5 pr-3 text-[var(--text-primary)]">
                       {row.arm}
                       {row.arm === "B11-LS-FT" ? (
-                        <span className="ml-1.5 rounded border border-[var(--border-active)] px-1 py-0.5 text-[9.5px] uppercase">
-                          Default demo
+                        <span className="ml-1.5 rounded border border-[var(--border)] px-1 py-0.5 text-[9.5px] uppercase text-[var(--text-muted)]">
+                          Pretrained LS
                         </span>
                       ) : null}
                     </td>
@@ -374,11 +447,13 @@ export const ResearchPage: React.FC = () => {
                     </div>
                   </div>
                   <span className="surface-chip shrink-0 px-2.5 py-1 font-mono-tech text-[11px] text-[var(--text-secondary)]">
-                    {exp.status === "COMPLETED_SEED42_EXPLORATORY"
-                      ? "Seed 42 Evaluated"
-                      : exp.status === "COMPLETED_DEV_EVALUATED"
-                        ? "Dev Evaluated"
-                        : "Planned"}
+                    {exp.status === "ACTIVE_DEFAULT_SEED42_SCRATCH"
+                      ? "Default · From Scratch"
+                      : exp.status === "COMPLETED_SEED42_EXPLORATORY"
+                        ? "Seed 42 Evaluated"
+                        : exp.status === "COMPLETED_DEV_EVALUATED"
+                          ? "Dev Evaluated"
+                          : "Planned"}
                   </span>
                 </div>
               ))}

@@ -60,7 +60,7 @@ export const ModelSelectorCard: React.FC<ModelSelectorCardProps> = ({
 
   const models = useMemo(() => modelsData?.models ?? [], [modelsData]);
   const demoMode = Boolean(modelsData?.demo_mode);
-  const defaultModelId = modelsData?.default_model_id ?? "resnet50-b11-ls-ft-seed42";
+  const defaultModelId = modelsData?.default_model_id ?? "resnet50-scratch-b00-seed42";
 
   const selectedModel: ModelSummary | undefined = useMemo(
     () =>
