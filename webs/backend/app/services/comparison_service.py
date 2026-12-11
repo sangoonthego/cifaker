@@ -102,6 +102,25 @@ class ComparisonService:
                 continue
 
             for mode in requested_modes:
+                if mode == "calibrated" and not entry.calibration_available:
+                    items.append(
+                        CompareModelItem(
+                            model_id=entry.model_id,
+                            display_name=entry.display_name,
+                            architecture=entry.architecture,
+                            experiment_id=entry.experiment_id,
+                            seed=entry.seed,
+                            inference_mode="calibrated",
+                            temperature=1.0,
+                            status="unavailable",
+                            error_code="CALIBRATION_UNAVAILABLE",
+                            error_message=(
+                                f"Calibrated mode is unavailable for '{entry.model_id}': "
+                                "no verified temperature scaling is registered for this checkpoint."
+                            ),
+                        )
+                    )
+                    continue
                 try:
                     exe = await self._engine.predict(
                         rgb_image=validated.rgb_image,

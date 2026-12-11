@@ -74,6 +74,7 @@ class BaseModelAdapter(ABC):
     expected_head_description: str
     expected_head_weight_key: str
     expected_head_in_features: int
+    expected_parameter_count: int | None = None
     contract_verified: bool
     integration_notes: str
 
@@ -101,6 +102,13 @@ class BaseModelAdapter(ABC):
                 f"expected {expected_shape}, got {tuple(head_weight.shape)}."
             )
         model.load_state_dict(cleaned, strict=True)
+        if self.expected_parameter_count is not None:
+            actual_params = sum(p.numel() for p in model.parameters())
+            if actual_params != self.expected_parameter_count:
+                raise ValueError(
+                    f"Parameter count mismatch for '{self.architecture}': "
+                    f"expected {self.expected_parameter_count}, got {actual_params}."
+                )
         model.eval()
         return model
 
@@ -150,6 +158,26 @@ class BaseModelAdapter(ABC):
             raw_ai_score=raw_ai,
             raw_real_score=raw_real,
         )
+
+    def convert_batch_logits(
+        self,
+        logits: torch.Tensor,
+        threshold: float,
+        temperature: float = 1.0,
+    ) -> list[BinaryLogitOutput]:
+        """Convert batched `(N, 1)` or `(N,)` binary logits into normalized outputs."""
+        if logits.ndim == 2 and logits.shape[1] == 1:
+            flat = logits.squeeze(1)
+        elif logits.ndim == 1:
+            flat = logits
+        else:
+            raise ValueError(
+                f"Expected binary logit batch shape (N, 1) or (N,), got {tuple(logits.shape)}."
+            )
+        return [
+            self.convert_logits(flat[i : i + 1], threshold=threshold, temperature=temperature)
+            for i in range(flat.shape[0])
+        ]
 
     @staticmethod
     def _strip_module_prefix(state_dict: dict[str, torch.Tensor]) -> dict[str, torch.Tensor]:

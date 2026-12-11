@@ -60,6 +60,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             inference_engine.device,
             cfg.demo_mode,
         )
+        default_id = registry.default_model_id
+        if default_id:
+            try:
+                default_entry = registry.get_model(default_id)
+                digest_prefix = (
+                    default_entry.actual_sha256 or default_entry.expected_sha256 or "none"
+                )[:16]
+                logger.info(
+                    "Active default model=%s experiment=%s seed=%s epoch=%s availability=%s sha256=%s device=%s",
+                    default_entry.model_id,
+                    default_entry.experiment_id,
+                    default_entry.seed,
+                    default_entry.checkpoint_epoch,
+                    default_entry.availability,
+                    digest_prefix,
+                    inference_engine.device,
+                )
+            except Exception:
+                logger.warning("Configured default model '%s' is not in registry.", default_id)
         try:
             yield
         finally:

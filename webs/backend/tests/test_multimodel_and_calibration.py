@@ -13,14 +13,12 @@ from app.core.config import Settings
 from app.db.session import create_db_engine, create_session_factory, init_db_schema
 from app.main import create_app
 from app.ml.adapters import get_adapter
-from app.ml.inference_engine import InferenceEngine
-from app.ml.preprocessing import validate_and_decode_image
-from app.ml.registry import ModelRegistry, compute_sha256
+from app.ml.registry import compute_sha256
 from app.services.analysis_service import AnalysisService
 from fastapi.testclient import TestClient
 from tests.conftest import make_test_image_bytes
 
-SIX_MODELS = [
+CALIBRATED_SIX_MODELS = [
     ("resnet50-b00-seed42", "B00", 22, 1.2944142333033248),
     ("resnet50-b10-seed42", "B10", 4, 1.1431979639763603),
     ("resnet50-b01-seed42", "B01", 12, 1.1178743296234115),
@@ -28,6 +26,9 @@ SIX_MODELS = [
     ("resnet50-b11-ft-seed42", "B11-FT", 3, 1.4504210690150512),
     ("resnet50-b11-ls-ft-seed42", "B11-LS-FT", 3, 0.5936058917469382),
 ]
+
+SCRATCH_MODEL_ID = "resnet50-scratch-b00-seed42"
+SCRATCH_EXPECTED_SHA256 = "50359944ec03c84313627cfe0e114f5b7ac7e502826c8b7354c85ea9463d2e90"
 
 
 def _sigmoid(z: float) -> float:
@@ -47,15 +48,28 @@ def test_real_six_model_manifest_registration_cache_switching_and_calibration(tm
     img_bytes = make_test_image_bytes(width=192, height=144, fmt="PNG", seed=2026)
 
     with TestClient(app) as client:
-        # 1. Verify default model & all 6 Seed 42 models available
+        # 1. Verify SCRATCH_B00 default model & all 7 installed Seed 42 ResNet50 models available
         r_models = client.get("/api/v1/models")
         assert r_models.status_code == 200
         m_body = r_models.json()
-        assert m_body["default_model_id"] == "resnet50-b11-ls-ft-seed42"
-        assert m_body["available_count"] >= 6
+        assert m_body["default_model_id"] == SCRATCH_MODEL_ID
+        assert m_body["available_count"] >= 7
         by_id = {m["model_id"]: m for m in m_body["models"]}
 
-        for mid, exp_id, epoch, temp in SIX_MODELS:
+        # Verify SCRATCH_B00 metadata and absence of foreign temperature scaling
+        assert SCRATCH_MODEL_ID in by_id
+        scratch_m = by_id[SCRATCH_MODEL_ID]
+        assert scratch_m["availability"] == "available"
+        assert scratch_m["experiment_id"] == "SCRATCH_B00"
+        assert scratch_m["checkpoint_epoch"] == 11
+        assert scratch_m["checkpoint_sha256"] == SCRATCH_EXPECTED_SHA256
+        assert scratch_m["decision_threshold"] == 0.5
+        assert scratch_m["calibration_available"] is False
+        assert scratch_m["frozen_temperature"] is None
+        assert scratch_m["is_default"] is True
+        assert scratch_m["default_for_architecture"] is True
+
+        for mid, exp_id, epoch, temp in CALIBRATED_SIX_MODELS:
             assert mid in by_id
             m = by_id[mid]
             assert m["availability"] == "available"
@@ -64,21 +78,33 @@ def test_real_six_model_manifest_registration_cache_switching_and_calibration(tm
             assert m["calibration_available"] is True
             assert math.isclose(m["frozen_temperature"], temp, rel_tol=1e-9)
 
-        # 2. Default predict without model_id executes B11-LS-FT in raw mode
+        # 2. Default predict without model_id executes SCRATCH_B00 in raw mode
         r_default = client.post(
             "/api/v1/predict",
             files={"image": ("probe.png", img_bytes, "image/png")},
         )
         assert r_default.status_code == 200
         d_body = r_default.json()
-        assert d_body["model"]["id"] == "resnet50-b11-ls-ft-seed42"
+        assert d_body["model"]["id"] == SCRATCH_MODEL_ID
+        assert d_body["model"]["experiment_id"] == "SCRATCH_B00"
+        assert d_body["model"]["checkpoint_epoch"] == 11
+        assert d_body["model"]["checkpoint_sha256"] == SCRATCH_EXPECTED_SHA256
         assert d_body["prediction"]["inference_mode"] == "raw"
         assert d_body["prediction"]["temperature"] == 1.0
         assert d_body["prediction"]["calibrated"] is False
 
-        # 3. Execute genuine CPU inference on all 6 models in both raw & calibrated modes
-        seen_logits: dict[str, float] = {}
-        for mid, _exp_id, _epoch, temp in SIX_MODELS:
+        # SCRATCH_B00 rejects calibrated mode explicitly (no foreign temperature scaling!)
+        r_scratch_cal = client.post(
+            "/api/v1/predict",
+            files={"image": ("probe.png", img_bytes, "image/png")},
+            data={"model_id": SCRATCH_MODEL_ID, "inference_mode": "calibrated"},
+        )
+        assert r_scratch_cal.status_code == 422
+        assert r_scratch_cal.json()["error_code"] == "INVALID_PARAMETER"
+
+        # 3. Execute genuine CPU inference on SCRATCH_B00 + all 6 calibrated models
+        seen_logits: dict[str, float] = {SCRATCH_MODEL_ID: float(d_body["prediction"]["raw_logit"])}
+        for mid, _exp_id, _epoch, temp in CALIBRATED_SIX_MODELS:
             r_raw = client.post(
                 "/api/v1/predict",
                 files={"image": ("probe.png", img_bytes, "image/png")},
@@ -116,8 +142,8 @@ def test_real_six_model_manifest_registration_cache_switching_and_calibration(tm
             expected_pcs = cal_p["ai_score"] if cal_p["label"] == "FAKE" else cal_p["real_score"]
             assert abs(cal_p["predicted_class_score"] - expected_pcs) <= 1e-6
 
-        # All 6 checkpoints are distinct weights (must not silently reuse a single checkpoint)
-        assert len(set(round(v, 5) for v in seen_logits.values())) == 6
+        # All 7 checkpoints are distinct weights (must not silently reuse a single checkpoint)
+        assert len(set(round(v, 5) for v in seen_logits.values())) == 7
 
         # Bounded cache respected (capacity=2)
         h = client.get("/health").json()
@@ -344,3 +370,54 @@ def test_sqlite_legacy_schema_preserves_historical_b00_records(tmp_path: Path) -
         assert row.primary_inference_mode == "raw"
         assert row.primary_temperature == 1.0
     engine.dispose()
+
+
+def test_scratch_b00_batch_logits_research_benchmarks_and_compare_uncalibrated(tmp_path: Path) -> None:
+    """Verify ResNet50 batched logits helper, SCRATCH_B00 research benchmarks, and compare handling."""
+    adapter = get_adapter("resnet50")
+    batch_out = adapter.convert_batch_logits(torch.tensor([[-2.0], [0.0], [2.0]]), threshold=0.5)
+    assert [o.label for o in batch_out] == ["REAL", "FAKE", "FAKE"]
+    assert all(abs((o.ai_score + o.real_score) - 1.0) <= 1e-6 for o in batch_out)
+    assert batch_out[0].predicted_class_score == batch_out[0].real_score
+    assert batch_out[2].predicted_class_score == batch_out[2].ai_score
+
+    settings = Settings(
+        demo_mode=False,
+        device="cpu",
+        model_cache_capacity=2,
+        database_url=f"sqlite:///{(tmp_path / 'scratch_research.db').as_posix()}",
+    )
+    app = create_app(settings)
+    img_bytes = make_test_image_bytes(width=128, height=128, fmt="JPEG", seed=99)
+    with TestClient(app) as client:
+        r_bench = client.get("/api/v1/research/benchmarks")
+        assert r_bench.status_code == 200
+        bench = r_bench.json()
+        sb = bench["scratch_b00_benchmark"]
+        assert sb is not None
+        assert sb["experiment_id"] == "SCRATCH_B00"
+        assert sb["selected_epoch"] == 11
+        assert sb["parameters"] == 23510081
+        assert sb["checkpoint_sha256"] == SCRATCH_EXPECTED_SHA256
+        by_split = {row["split_key"]: row for row in sb["splits"]}
+        assert by_split["dev"]["accuracy"] == pytest.approx(0.8919, abs=1e-6)
+        assert by_split["seen_test"]["accuracy"] == pytest.approx(0.8912, abs=1e-6)
+        assert by_split["unseen_test"]["accuracy"] == pytest.approx(0.69815, abs=1e-6)
+
+        # Comparing SCRATCH_B00 + B00 with compare_raw_vs_calibrated completes SCRATCH raw and marks SCRATCH cal unavailable
+        r_cmp = client.post(
+            "/api/v1/compare",
+            files={"image": ("probe.jpg", img_bytes, "image/jpeg")},
+            data={
+                "model_ids": f"{SCRATCH_MODEL_ID},resnet50-b00-seed42",
+                "compare_raw_vs_calibrated": "true",
+            },
+        )
+        assert r_cmp.status_code == 200
+        results = r_cmp.json()["results"]
+        assert len(results) == 4
+        assert results[0]["model_id"] == SCRATCH_MODEL_ID and results[0]["status"] == "completed"
+        assert results[1]["model_id"] == SCRATCH_MODEL_ID and results[1]["status"] == "unavailable"
+        assert results[1]["error_code"] == "CALIBRATION_UNAVAILABLE"
+        assert results[2]["model_id"] == "resnet50-b00-seed42" and results[2]["status"] == "completed"
+        assert results[3]["model_id"] == "resnet50-b00-seed42" and results[3]["status"] == "completed"

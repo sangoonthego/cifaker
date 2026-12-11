@@ -1,14 +1,74 @@
 {
   "schema_version": "1.1",
-  "description": "Active Cifaker / ProofLens multi-model registry manifest using portable relative paths resolved against CIFAKER_ARTIFACTS_ROOT. All six Seed 42 ResNet50 checkpoints and frozen Dev-fitted temperatures are anchored to seed42_evaluation_freeze.json (f2b4d4bb8a8b2154bb88bf5b7f0fcee1186cda835fe0a0830f62703a419ce0a1).",
+  "description": "Active Cifaker / ProofLens multi-model registry manifest using portable relative paths resolved against CIFAKER_ARTIFACTS_ROOT. Default ResNet50 configuration is SCRATCH_B00 (random initialization, Seed 42, epoch 11, SHA-256 verified against Dev & Generalization evaluation reports); all six historical pretrained/ablated Seed 42 ResNet50 checkpoints remain preserved and selectable.",
   "dataset_release": "genimage-120k-v1",
-  "default_model_id": "resnet50-b11-ls-ft-seed42",
+  "default_model_id": "resnet50-scratch-b00-seed42",
   "models": [
+    {
+      "model_id": "resnet50-scratch-b00-seed42",
+      "display_name": "ResNet50 · SCRATCH_B00",
+      "architecture": "resnet50",
+      "short_description": "Trained from scratch (default)",
+      "experiment_id": "SCRATCH_B00",
+      "seed": 42,
+      "checkpoint_epoch": 11,
+      "checkpoint_path": "detector/resnet50/SCRATCH_B00/seed_42/best_model.pt",
+      "checkpoint_sha256": "50359944ec03c84313627cfe0e114f5b7ac7e502826c8b7354c85ea9463d2e90",
+      "config_path": "detector/resnet50/SCRATCH_B00/seed_42/config.json",
+      "metrics_path": "detector/resnet50/SCRATCH_B00/seed_42/metrics.json",
+      "training_strategy": "From Scratch (random initialization, weights=None, no augmentation, epoch 11/16)",
+      "dataset_release": "genimage-120k-v1",
+      "input_size": [224, 224],
+      "preprocessing": {
+        "mode": "RGB",
+        "resize_strategy": "direct_resize",
+        "interpolation": "bilinear",
+        "antialias": true,
+        "mean": [0.485, 0.456, 0.406],
+        "std": [0.229, 0.224, 0.225],
+        "verified": true
+      },
+      "label_mapping": {
+        "0": "REAL",
+        "1": "FAKE"
+      },
+      "decision_threshold": 0.5,
+      "output_type": "binary_logit",
+      "calibrated": false,
+      "calibration_available": false,
+      "frozen_temperature": null,
+      "calibration_source": null,
+      "is_default": true,
+      "default_for_architecture": true,
+      "research_metadata": {
+        "initialization": "random",
+        "completed_epochs": 16,
+        "selected_epoch": 11,
+        "parameters": 23510081,
+        "dev_accuracy": 0.8919,
+        "dev_macro_f1": 0.8918989611490167,
+        "dev_auroc": 0.9567103,
+        "dev_recall_fake": 0.8888,
+        "dev_ece": 0.03977925791689327,
+        "seen_accuracy": 0.8912,
+        "seen_macro_f1": 0.8911755144907604,
+        "seen_auroc": 0.9584493399999998,
+        "seen_recall_fake": 0.8762,
+        "seen_ece": 0.04045103665555419,
+        "unseen_accuracy": 0.69815,
+        "unseen_macro_f1": 0.68393821796844,
+        "unseen_auroc": 0.7857134299999999,
+        "unseen_recall_fake": 0.4861,
+        "unseen_ece": 0.21751720581127104,
+        "evidence_scope": "exploratory_seed42_scratch_clean"
+      },
+      "notes": "Default ResNet50 model trained from scratch (random initialization, weights=None, Seed 42, best epoch 11/16). Uses raw uncalibrated sigmoid scores at decision threshold 0.50; no foreign temperature scaling applied."
+    },
     {
       "model_id": "resnet50-b11-ls-ft-seed42",
       "display_name": "ResNet50 · B11-LS-FT",
       "architecture": "resnet50",
-      "short_description": "Label Smoothing fine-tuning (default demo)",
+      "short_description": "Label Smoothing fine-tuning",
       "experiment_id": "B11-LS-FT",
       "seed": 42,
       "checkpoint_epoch": 3,
@@ -38,8 +98,8 @@
       "calibration_available": true,
       "frozen_temperature": 0.5936058917469382,
       "calibration_source": "seed42_evaluation_freeze.json (Dev C00; freeze_fingerprint f2b4d4bb8a8b2154)",
-      "is_default": true,
-      "default_for_architecture": true,
+      "is_default": false,
+      "default_for_architecture": false,
       "research_metadata": {
         "dev_macro_f1": 0.9955999913759831,
         "seen_macro_f1": 0.996499999125,
@@ -52,7 +112,7 @@
         "calibrated_external_saturation_pct": 43.333333333333336,
         "evidence_scope": "seed_42_exploratory"
       },
-      "notes": "Default research demonstration model (exploratory Seed 42 evidence; not an established universal production winner). Strongly reduces raw saturation (0.11% Unseen, 0.0% External); raw mode is default because Dev-fitted T=0.5936 sharpens logits and restores saturation under domain shift."
+      "notes": "Pretrained B11-LS-FT Seed 42 exploratory model preserved for comparison and rollback. Strongly reduces raw saturation (0.11% Unseen, 0.0% External); raw mode is recommended because Dev-fitted T=0.5936 sharpens logits under domain shift."
     },
     {
       "model_id": "resnet50-b00-seed42",

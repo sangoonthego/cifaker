@@ -1,0 +1,136 @@
+{
+  "project": "ProofLens",
+  "experiment_id": "SCRATCH_B00",
+  "architecture": "resnet50",
+  "seed": 42,
+  "training_initialization": {
+    "weights": null,
+    "source": "saved Scratch experiment configuration"
+  },
+  "dataset_release": "genimage-120k-v1",
+  "manifest_sha256": "cdfcf83caddb37bb98c56c644b9556b88051f3235da7c0b890f54f4f7f6327ce",
+  "repository_commit": "d3d313cdb1b46d951ff5ddc863ae501e194a5d3a",
+  "checkpoint": {
+    "path": "/content/drive/MyDrive/cifaker/models/Resnet50/genimage-120k-v1/experiments/SCRATCH_B00/seed_42/best_model.pt",
+    "sha256": "50359944ec03c84313627cfe0e114f5b7ac7e502826c8b7354c85ea9463d2e90",
+    "selected_epoch": 11,
+    "recorded_macro_f1": 0.8918989611490167,
+    "selection_metric": "dev_macro_f1",
+    "selection_split": "dev",
+    "unchanged_after_evaluation": true
+  },
+  "training_history": {
+    "completed_epochs": 16,
+    "best_epoch": 11,
+    "last_epoch_patience": 5
+  },
+  "evaluation": {
+    "evaluation_id": "eval_20261210T233715_262997Z",
+    "split": "dev",
+    "num_samples": 10000,
+    "decision_threshold": 0.5,
+    "metrics": {
+      "loss": 0.29624962356090545,
+      "accuracy": 0.8919,
+      "precision_fake": 0.8943449386194405,
+      "recall_fake": 0.8888,
+      "f1_fake": 0.8915638479285786,
+      "f1_real": 0.8922340743694547,
+      "macro_f1": 0.8918989611490167,
+      "balanced_accuracy": 0.8919,
+      "auroc": 0.9567103,
+      "average_precision": 0.958747910289287,
+      "brier_score": 0.08292212073618285,
+      "specificity": 0.895,
+      "false_positive_rate": 0.105,
+      "false_negative_rate": 0.1112,
+      "tn": 4475,
+      "fp": 525,
+      "fn": 556,
+      "tp": 4444,
+      "num_samples": 10000,
+      "ece_top_label_15_bins": 0.03977925791689327,
+      "nll_from_logits": 0.2962496228430392
+    },
+    "confusion_matrix": [
+      [
+        4475,
+        525
+      ],
+      [
+        556,
+        4444
+      ]
+    ],
+    "metric_reproduction_passed": true,
+    "independent_test_performance": false
+  },
+  "runtime": {
+    "gpu": "Tesla T4",
+    "torch_version": "2.14.1+cu130",
+    "amp": true,
+    "inference_seconds": 36.20427365499995,
+    "images_per_second": 276.21048540546985,
+    "peak_gpu_memory_gib": 0.2838587760925293,
+    "total_execution_seconds": 333.98621585399997
+  },
+  "research_controls": {
+    "training_performed": false,
+    "optimizer_steps": 0,
+    "pretrained_weights_downloaded": false,
+    "test_images_evaluated": false,
+    "threshold_optimized": false,
+    "dataset_modified": false,
+    "checkpoint_modified": false
+  },
+  "artifacts": {
+    "dev_predictions.parquet": {
+      "path": "/content/drive/MyDrive/cifaker/models/Resnet50/genimage-120k-v1/experiments/SCRATCH_B00/seed_42/evaluations/eval_20261210T233715_262997Z/dev_predictions.parquet",
+      "sha256": "bb4a4d2c87aa3b149644498bb1b9448b6dfbea2b79f1f6eec017276f2859fac7",
+      "size_bytes": 377248
+    },
+    "dev_group_metrics.csv": {
+      "path": "/content/drive/MyDrive/cifaker/models/Resnet50/genimage-120k-v1/experiments/SCRATCH_B00/seed_42/evaluations/eval_20261210T233715_262997Z/dev_group_metrics.csv",
+      "sha256": "a93ae687f3247a42d5c20186628f5b2a04193ad5c417066c74a2da151ce6ac8c",
+      "size_bytes": 2078
+    },
+    "metric_reproduction.csv": {
+      "path": "/content/drive/MyDrive/cifaker/models/Resnet50/genimage-120k-v1/experiments/SCRATCH_B00/seed_42/evaluations/eval_20261210T233715_262997Z/metric_reproduction.csv",
+      "sha256": "47c36de009a51dba5ef619a82604dcf856f9a54ecabc948aed23b90bcb0f9c8b",
+      "size_bytes": 387
+    },
+    "calibration_bins.csv": {
+      "path": "/content/drive/MyDrive/cifaker/models/Resnet50/genimage-120k-v1/experiments/SCRATCH_B00/seed_42/evaluations/eval_20261210T233715_262997Z/calibration_bins.csv",
+      "sha256": "55821f8e8cca292de7ac70343726df561abfd9810870ea054ebbd71c771e3886",
+      "size_bytes": 800
+    },
+    "metrics_table.csv": {
+      "path": "/content/drive/MyDrive/cifaker/models/Resnet50/genimage-120k-v1/experiments/SCRATCH_B00/seed_42/evaluations/eval_20261210T233715_262997Z/metrics_table.csv",
+      "sha256": "ea9e6beba4c6117e1aceeff3381aac39475e5ba04c04ce8ae89f5d11b7239a48",
+      "size_bytes": 504
+    }
+  },
+  "figures": {
+    "learning_curves.png": {
+      "path": "/content/drive/MyDrive/cifaker/models/Resnet50/genimage-120k-v1/experiments/SCRATCH_B00/seed_42/evaluations/eval_20261210T233715_262997Z/figures/learning_curves.png",
+      "sha256": "87eaa589a04681ddfca382edf700350a0424d80664fed2a20f4866efdb8bf2d3"
+    },
+    "development_evaluation.png": {
+      "path": "/content/drive/MyDrive/cifaker/models/Resnet50/genimage-120k-v1/experiments/SCRATCH_B00/seed_42/evaluations/eval_20261210T233715_262997Z/figures/development_evaluation.png",
+      "sha256": "10738f5add562f78d3590e9cead49725bbb7ec8ef9074e288c5cfb57a827fb2e"
+    },
+    "generator_group_performance.png": {
+      "path": "/content/drive/MyDrive/cifaker/models/Resnet50/genimage-120k-v1/experiments/SCRATCH_B00/seed_42/evaluations/eval_20261210T233715_262997Z/figures/generator_group_performance.png",
+      "sha256": "0db4ac3e5d85f91db67c704beb07731939418b60288721ac3db8ea3745efd1bb"
+    },
+    "prediction_distributions.png": {
+      "path": "/content/drive/MyDrive/cifaker/models/Resnet50/genimage-120k-v1/experiments/SCRATCH_B00/seed_42/evaluations/eval_20261210T233715_262997Z/figures/prediction_distributions.png",
+      "sha256": "e9a2146e8a8508e144b37865ebec3c209e0cdbcc87b0774fdc5e2f979b16b858"
+    },
+    "reliability_diagram.png": {
+      "path": "/content/drive/MyDrive/cifaker/models/Resnet50/genimage-120k-v1/experiments/SCRATCH_B00/seed_42/evaluations/eval_20261210T233715_262997Z/figures/reliability_diagram.png",
+      "sha256": "2f97d15714c91f0cd9b2f0558618f284af9007876ad58e234d67b7c063a2c35d"
+    }
+  },
+  "evaluated_at_utc": "2026-12-10T23:37:29.751417+00:00"
+}

@@ -328,5 +328,6 @@ class ResearchBenchmarksResponse(BaseModel):
     seed42_six_model_comparison: list[dict[str, Any]] = Field(default_factory=list)
     seed42_calibration_transfer_external: list[dict[str, Any]] = Field(default_factory=list)
     seed42_evidence_metadata: dict[str, Any] = Field(default_factory=dict)
+    scratch_b00_benchmark: dict[str, Any] | None = None
     other_architectures_status: list[dict[str, Any]]
     scientific_cautions: list[str]

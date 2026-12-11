@@ -13,7 +13,7 @@ All four ProofLens CNN architectures implement `BaseModelAdapter` (`webs/backend
 
 | Architecture | Adapter Class | Classifier Head | Verified Preprocessing | Current Local Status |
 |---|---|---|---|---|
-| `resnet50` | `ResNet50Adapter` | `fc: Linear(2048, 1)` | Verified from `01_resnet50_baseline.ipynb`: RGB -> `Resize((224,224), BILINEAR, antialias=True)` -> `ToTensor()` -> ImageNet `Normalize` | Contract verified; trained B00 checkpoints (seeds 42/123/2026) live externally on Google Drive and must be registered locally in `manifest.json`. |
+| `resnet50` | `ResNet50Adapter` | `fc: Linear(2048, 1)` (`23,510,081` params) | Verified from `SCRATCH_B00` `config.json` & B00 notebooks: RGB -> `Resize((224,224), BILINEAR, antialias=True)` -> `ToTensor()` -> ImageNet `Normalize` | Active default is `resnet50-scratch-b00-seed42` (`SCRATCH_B00`, trained from scratch, epoch `11/16`, raw uncalibrated `T=1.0`); six historical pretrained/ablated Seed 42 checkpoints (`B00`, `B10`, `B01`, `B11`, `B11-FT`, `B11-LS-FT`) remain installed for comparison and instant rollback. |
 | `mobilenetv3_large` | `MobileNetV3LargeAdapter` | `classifier.3: Linear(1280, 1)` | Default 224×224 (`verified: false` until trained) | Adapter ready; awaiting trained research checkpoint & config. |
 | `densenet121` | `DenseNet121Adapter` | `classifier: Linear(1024, 1)` | Default 224×224 (`verified: false` until trained) | Adapter ready; awaiting trained research checkpoint & config. |
 | `convnext_tiny` | `ConvNeXtTinyAdapter` | `classifier.2: Linear(768, 1)` | Default 224×224 (`verified: false` until trained) | Adapter ready; awaiting trained research checkpoint & config. |
